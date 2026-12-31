@@ -20,7 +20,7 @@
       var on = ui.filterActivityId === a.id ? 'on' : '';
       var cnt = (state.marks[ui.selectedDate] && state.marks[ui.selectedDate][a.id]) || 0;
       return '<button class="act-item ' + on + '" data-filter-act="' + S.esc(a.id) + '">' +
-        '<span class="dot" style="background:' + a.color + '"></span>' +
+        '<span style="font-size:13px;line-height:1">' + S.typeIcon(a.type) + '</span>' +
         '<span class="nm">' + S.esc(a.name) + '</span>' +
         '<span class="meta num">' + (cnt ? cnt + '✦' : S.typeLabel(a.type)) + '</span>' +
       '</button>';
@@ -59,9 +59,20 @@
         '</div>' +
       '</aside>';
 
-    var bodyHTML = ui.todayMode === 'week'
+    var QUOTES = [
+      'خطوة هادئة متقنة أفضل من عشر خطوات متعجّلة.',
+      'اجعل يومك بسيطاً: عمل مهم واحد، ثم ما يليه.',
+      'التركيز فنٌّ يُمارَس كل صباح على ورقة بيضاء.',
+      'التقدّم الصغير المستمر يصنع الفارق الأكبر.',
+      'رتّب وقتك برفق، ودع الإنجاز يتحدّث عن نفسه.'
+    ];
+    var qIdx = (T.parseDateKey(ui.selectedDate).getDate()) % QUOTES.length;
+    var quoteStrip = state.settings.showQuote !== false
+      ? '<div class="notebook-note no-print"><span class="qt">✦ ' + QUOTES[qIdx] + '</span></div>'
+      : '';
+    var bodyHTML = quoteStrip + (ui.todayMode === 'week'
       ? renderWeekLedger(state, ui, acts)
-      : renderBlocksLedger(state, ui, acts, dayBlocks);
+      : renderBlocksLedger(state, ui, acts, dayBlocks));
 
     root.innerHTML =
       '<div class="today-grid">' +

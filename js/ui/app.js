@@ -20,9 +20,26 @@
     setTimeout(function(){ el.remove(); }, undoBtn ? 5000 : 2800);
   }
 
+  function applyAppearance(){
+    var st = E.getState().settings || {};
+    document.body.setAttribute('data-theme', st.theme || 'ink');
+    document.body.setAttribute('data-paper', st.paper || 'dots');
+  }
+  function openThemeModal(){
+    var layer = $('#modalLayer');
+    layer.innerHTML =
+      '<div class="scrim" data-close-modal="1"></div>' +
+      '<div class="modal">' +
+        '<div class="dh"><h3>تخصيص الدفتر والألوان</h3><button class="btn icon sm gh" data-close-modal="1">' + S.icon('close') + '</button></div>' +
+        '<div class="db">' + G.WorkOSUI_Settings.renderThemePickerHTML(E.getState()) + '</div>' +
+        '<div class="df"><button class="btn pri" data-close-modal="1">تم</button></div>' +
+      '</div>';
+    layer.classList.add('on');
+  }
   function renderNavIcons(){
     $('#brandMark').innerHTML = S.icon('logo');
     $('#cmdBtn').innerHTML = S.icon('search');
+    if ($('#themeBtn')) $('#themeBtn').innerHTML = S.icon('palette');
     var labels = { today: ['today', 'اليوم'], activities: ['list', 'الأنشطة'], analytics: ['chart', 'المراجعة'], settings: ['settings', 'البيانات'] };
     $$('#bottomNav button').forEach(function(b){
       var v = b.dataset.view;
@@ -41,6 +58,7 @@
   }
 
   function renderAll(){
+    applyAppearance();
     var ui = E.getUI();
     ['today', 'activities', 'analytics', 'settings'].forEach(function(v){
       var sec = $('#view-' + v);
@@ -148,6 +166,21 @@
         return;
       }
       if (t.id === 'cmdBtn'){ openCmd(); return; }
+      if (t.id === 'themeBtn'){ openThemeModal(); return; }
+      if (t.dataset.setTheme){
+        E.getState().settings.theme = t.dataset.setTheme;
+        E.scheduleSave(); applyAppearance();
+        if ($('#modalLayer').classList.contains('on')) openThemeModal();
+        else renderAll();
+        return;
+      }
+      if (t.dataset.setPaper){
+        E.getState().settings.paper = t.dataset.setPaper;
+        E.scheduleSave(); applyAppearance();
+        if ($('#modalLayer').classList.contains('on')) openThemeModal();
+        else renderAll();
+        return;
+      }
       if (t.dataset.cmdClose){ closeCmd(); return; }
       if (t.dataset.cmdIdx != null){
         var it = (window._cmdItems || [])[Number(t.dataset.cmdIdx)];
@@ -307,6 +340,11 @@
         if (!act) return;
         var st = act.subtasks.find(function(x){ return x.id === e.target.dataset.subToggle; });
         if (st){ st.done = e.target.checked; E.scheduleSave(); E.emit(); }
+      }
+      if (e.target.id === 'setShowQuote'){
+        E.getState().settings.showQuote = e.target.checked;
+        E.scheduleSave(); E.emit();
+        return;
       }
       if (e.target.id === 'setDailyGoal'){
         E.getState().settings.dailyGoalMin = S.clamp(e.target.value, 15, 960);
