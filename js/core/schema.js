@@ -8,12 +8,12 @@
   var UI_KEY = 'workos-ui-v1';
 
   var ACTIVITY_TYPES = [
-    { id: 'work',     label: 'عمل / مهام' },
-    { id: 'project',  label: 'مشروع شخصي' },
-    { id: 'study',    label: 'دراسة / تعلّم' },
-    { id: 'creative', label: 'إبداع / كتابة' },
-    { id: 'health',   label: 'صحة / رياضة' },
-    { id: 'personal', label: 'شخصي / عام' }
+    { id: 'work',     label: 'عمل / مهام', icon: '💼' },
+    { id: 'project',  label: 'مشروع شخصي', icon: '✦' },
+    { id: 'study',    label: 'دراسة / تعلّم', icon: '📖' },
+    { id: 'creative', label: 'إبداع / كتابة', icon: '✎' },
+    { id: 'health',   label: 'صحة / رياضة', icon: '🌿' },
+    { id: 'personal', label: 'شخصي / عام', icon: '☕' }
   ];
 
   var PALETTE = [
@@ -63,7 +63,10 @@
       settings: {
         dailyGoalMin: 180,
         notif: false,
-        lastBackupAt: 0
+        lastBackupAt: 0,
+        theme: 'ink',
+        paper: 'dots',
+        showQuote: true
       },
       legacyArchive: null
     };
@@ -154,7 +157,10 @@
     s.settings = {
       dailyGoalMin: clamp(rs.dailyGoalMin != null ? rs.dailyGoalMin : 180, 15, 960),
       notif: !!rs.notif,
-      lastBackupAt: Number(rs.lastBackupAt) || 0
+      lastBackupAt: Number(rs.lastBackupAt) || 0,
+      theme: ['ink','sage','rose','amber','sky','lavender'].indexOf(rs.theme) >= 0 ? rs.theme : 'ink',
+      paper: ['dots','ruled','grid','plain'].indexOf(rs.paper) >= 0 ? rs.paper : 'dots',
+      showQuote: rs.showQuote !== false
     };
     s.legacyArchive = raw.legacyArchive || null;
     return s;
@@ -201,10 +207,12 @@
     left: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="15 18 9 12 15 6"/></svg>',
     edit: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>',
     download: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>',
+    palette: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="13.5" cy="6.5" r=".9" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".9" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".9" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".9" fill="currentColor"/><path d="M12 2a10 10 0 0 0 0 20 2 2 0 0 0 2-2v-.5a1.5 1.5 0 0 1 1.5-1.5H17a5 5 0 0 0 5-5A10 10 0 0 0 12 2z"/></svg>',
     upload: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>'
   };
 
   function icon(name){ return ICONS[name] || ''; }
+  function typeIcon(id){ var f = ACTIVITY_TYPES.find(function(t){ return t.id === id; }); return f ? f.icon : '◦'; }
   function typeLabel(id){
     var f = ACTIVITY_TYPES.find(function(t){ return t.id === id; });
     return f ? f.label : 'عام';
@@ -227,6 +235,7 @@
     normalizeState: normalizeState,
     mdSafe: mdSafe,
     icon: icon,
-    typeLabel: typeLabel
+    typeLabel: typeLabel,
+    typeIcon: typeIcon
   };
 })(typeof window !== 'undefined' ? window : globalThis);
