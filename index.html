@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#FFFFFF">
+  <meta name="description" content="WorkOS — نظام شخصي هادئ لإدارة الإنتاجية ومربعات الوقت والإنجاز الفعلي">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="WorkOS">
+  <title>WorkOS — مساحة الإنتاجية والعمل</title>
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" type="image/svg+xml" href="./assets/icons/icon.svg">
+  <link rel="apple-touch-icon" href="./assets/icons/apple-touch-icon.png">
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/cairo@5.0.13/400.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/cairo@5.0.13/600.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/cairo@5.0.13/700.css">
+  <link rel="stylesheet" href="./css/tokens.css">
+  <link rel="stylesheet" href="./css/layout.css">
+  <link rel="stylesheet" href="./css/components.css">
+  <link rel="stylesheet" href="./css/table.css">
+</head>
+<body>
+  <header class="top">
+    <div class="brand">
+      <span class="brand-mark" id="brandMark"></span>
+      <span><b>WorkOS</b><i>مساحة الإنتاجية والعمل</i></span>
+    </div>
+    <nav class="nav" id="topNav" aria-label="التنقّل الرئيسي">
+      <button data-view="today" class="on">اليوم</button>
+      <button data-view="activities">الأنشطة والمشاريع</button>
+      <button data-view="analytics">المراجعة والتحليلات</button>
+      <button data-view="settings">الإعدادات والبيانات</button>
+    </nav>
+    <div class="top-acts">
+      <button class="active-pill" id="activeTimerPill" hidden title="الانتقال إلى الجلسة الجارية"></button>
+      <button class="btn icon sm gh" id="cmdBtn" title="البحث السريع والأوامر (Ctrl+K)"></button>
+    </div>
+  </header>
+
+  <main class="shell">
+    <section id="view-today"></section>
+    <section id="view-activities" hidden></section>
+    <section id="view-analytics" hidden></section>
+    <section id="view-settings" hidden></section>
+  </main>
+
+  <nav class="bnav" id="bottomNav" aria-label="التنقّل السفلي">
+    <button data-view="today" class="on"></button>
+    <button data-view="activities"></button>
+    <button data-view="analytics"></button>
+    <button data-view="settings"></button>
+  </nav>
+
+  <div class="drawer-layer" id="drawerLayer"></div>
+  <div class="modal-layer" id="modalLayer"></div>
+  <div class="cmd-layer" id="cmdLayer">
+    <div class="scrim" data-cmd-close="1"></div>
+    <div class="cmd-box">
+      <input class="inp" id="cmdQ" placeholder="ابحث عن نشاط، مربع عمل، أو أمر سريع…" autocomplete="off">
+      <div class="cmd-list" id="cmdList"></div>
+    </div>
+  </div>
+  <div id="toasts" aria-live="polite"></div>
+  <input type="file" id="importInput" accept=".json,application/json" hidden>
+
+  <script src="./js/core/schema.js"></script>
+  <script src="./js/core/time.js"></script>
+  <script src="./js/storage/db.js"></script>
+  <script src="./js/storage/migrate-v24.js"></script>
+  <script src="./js/domain/engine.js"></script>
+  <script src="./js/ui/today.js"></script>
+  <script src="./js/ui/activities.js"></script>
+  <script src="./js/ui/analytics.js"></script>
+  <script src="./js/ui/settings.js"></script>
+  <script src="./js/ui/app.js"></script>
+</body>
+</html>
