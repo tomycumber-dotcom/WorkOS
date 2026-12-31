@@ -1,4 +1,4 @@
-const CACHE_NAME = 'workos-v2.0.2-phase2';
+const CACHE_NAME = 'workos-v2.0.3-phase3';
 const CORE_ASSETS = [
   './index.html',
   './manifest.json',
@@ -6,6 +6,7 @@ const CORE_ASSETS = [
   './css/tokens-typography.css',
   './css/layout.css',
   './css/components.css',
+  './css/grid-hobonichi.css',
   './js/core/font-library.js',
   './js/core/icons-pixel.js',
   './js/core/schema.js',
@@ -13,7 +14,11 @@ const CORE_ASSETS = [
   './js/storage/migrate-v24.js',
   './js/domain/input-pointer.js',
   './js/domain/analytics.js',
-  './js/ui/phase1-preview.js',
+  './js/ui/side-peek.js',
+  './js/ui/brush-bar.js',
+  './js/ui/sidebar.js',
+  './js/ui/grid-view.js',
+  './js/ui/app.js',
   './assets/icons/favicon.svg',
   './assets/icons/icon-192.png',
   './assets/icons/icon-512.png'

@@ -12,21 +12,12 @@
   <link rel="stylesheet" href="./css/tokens-typography.css" />
   <link rel="stylesheet" href="./css/layout.css" />
   <link rel="stylesheet" href="./css/components.css" />
+  <link rel="stylesheet" href="./css/grid-hobonichi.css" />
 </head>
 <body>
   <div class="app-shell" id="appShell">
     <aside class="sidebar" id="sidebar" aria-label="الشريط الجانبي">
-      <div class="sidebar-scroll">
-        <div class="paper-card compact">
-          <div class="section-label">لوحة اليوم الفنية (المرحلة 4)</div>
-          <div class="font-heading today-preview-title">مساحة هادئة للتركيز</div>
-          <div class="muted tabular-nums" id="liveClock">--:--</div>
-        </div>
-        <div class="section-label sidebar-note">الأنشطة والفروع (المرحلة 3)</div>
-        <div class="muted sidebar-note">
-          سيُبنى هنا شريط الأنشطة والفروع والدروس مع الإبراز الهرمي (Spotlight).
-        </div>
-      </div>
+      <div class="sidebar-scroll" id="sidebarScroll"></div>
     </aside>
 
     <div class="workspace">
@@ -50,46 +41,24 @@
       </header>
 
       <main class="main-scroll">
-        <div class="content-container">
-          <section class="paper-card">
-            <div class="card-header-row">
-              <div>
-                <h2 class="card-title">المرحلة 1: الأساس البصري والهيكل</h2>
-                <p class="muted card-subtitle">
-                  معاينة حيّة لعزل الألوان، الأزرق الحيوي المحايد، مكتبة الخطوط، وأيقونات البيكسل الأحادية قبل بناء البيانات والجدول.
-                </p>
-              </div>
-              <button class="btn btn-primary" type="button" id="sampleAccentBtn">إجراء نشط</button>
-            </div>
-
-            <div class="divider-hair"></div>
-
-            <div class="font-picker-grid">
-              <div>
-                <label class="section-label" for="headingFontPick">خط العناوين</label>
-                <select class="select-bare" id="headingFontPick"></select>
-              </div>
-              <div>
-                <label class="section-label" for="uiFontPick">خط الواجهة والجداول</label>
-                <select class="select-bare" id="uiFontPick"></select>
-              </div>
-              <div>
-                <label class="section-label" for="monoFontPick">خط الأرقام والوقت</label>
-                <select class="select-bare" id="monoFontPick"></select>
-              </div>
-            </div>
-
-            <div class="divider-hair"></div>
-
-            <div class="icon-gallery-row" id="iconGallery"></div>
-          </section>
-        </div>
+        <div class="content-container" id="mainContent"></div>
       </main>
     </div>
   </div>
 
+  <aside class="side-peek" id="sidePeek" aria-label="لوحة التفاصيل الجانبية"></aside>
+
   <script src="./js/core/font-library.js"></script>
   <script src="./js/core/icons-pixel.js"></script>
-  <script src="./js/ui/phase1-preview.js"></script>
+  <script src="./js/core/schema.js"></script>
+  <script src="./js/storage/store.js"></script>
+  <script src="./js/storage/migrate-v24.js"></script>
+  <script src="./js/domain/input-pointer.js"></script>
+  <script src="./js/domain/analytics.js"></script>
+  <script src="./js/ui/side-peek.js"></script>
+  <script src="./js/ui/brush-bar.js"></script>
+  <script src="./js/ui/sidebar.js"></script>
+  <script src="./js/ui/grid-view.js"></script>
+  <script src="./js/ui/app.js"></script>
 </body>
 </html>
