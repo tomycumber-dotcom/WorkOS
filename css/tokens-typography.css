@@ -1,0 +1,40 @@
+/* WorkOS v2.0 — Isolated Typography Tokens */
+:root {
+  --font-heading: 'Amiri', 'Noto Naskh Arabic', Georgia, serif;
+  --font-ui: 'Readex Pro', 'IBM Plex Sans Arabic', system-ui, -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+
+  --fs-title: 1.5rem;
+  --fs-section: 0.97rem;
+  --fs-body: 0.875rem;
+  --fs-table: 0.78rem;
+  --fs-meta: 0.72rem;
+
+  --lh-tight: 1.25;
+  --lh-normal: 1.55;
+}
+
+body {
+  font-family: var(--font-ui);
+  font-size: var(--fs-body);
+  line-height: var(--lh-normal);
+  color: var(--text-primary);
+  background-color: var(--bg-canvas);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+h1, h2, .font-heading {
+  font-family: var(--font-heading);
+  line-height: var(--lh-tight);
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1;
+}
+
+.font-num {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}

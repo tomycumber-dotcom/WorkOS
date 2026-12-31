@@ -1,0 +1,83 @@
+/* WorkOS v2.0 — Isolated Color Tokens (Light & Calm Dark) */
+:root {
+  --bg-canvas: #FFFFFF;
+  --bg-surface: #F7F7F5;
+  --bg-elevated: #FFFFFF;
+  --bg-hover: rgba(31, 32, 36, 0.04);
+
+  --text-primary: #1F2024;
+  --text-secondary: #6B7078;
+  --text-muted: #9398A1;
+
+  --border-hairline: rgba(31, 32, 36, 0.10);
+  --border-primary: rgba(31, 32, 36, 0.22);
+  --border-focus: #2F6FEB;
+
+  /* Lively Neutral Highlight Accent (Active / Selected / Pressed) */
+  --accent: #2F6FEB;
+  --accent-hover: #255AD0;
+  --accent-soft: #EEF4FF;
+  --accent-text: #FFFFFF;
+
+  /* Default Optional Palette for User-Created Session Modes */
+  --mode-sky: #CFE5F2;
+  --mode-sky-ink: #3F708A;
+  --mode-sage: #D3EBDC;
+  --mode-sage-ink: #3E7555;
+  --mode-rose: #F3D5E1;
+  --mode-rose-ink: #8B4D68;
+  --mode-amber: #F5E5C6;
+  --mode-amber-ink: #86652D;
+  --mode-lavender: #E1DAF3;
+  --mode-lavender-ink: #5A4B88;
+  --mode-clay: #EFE0D6;
+  --mode-clay-ink: #7D5A44;
+
+  --shadow-paper: 0 4px 16px rgba(31, 32, 36, 0.06);
+  --shadow-popover: 0 8px 24px rgba(31, 32, 36, 0.09);
+
+  --radius-panel: 14px;
+  --radius-control: 10px;
+  --radius-square: 2px;
+
+  --motion-fast: 120ms ease;
+  --motion-normal: 160ms ease;
+  --marker-blend: multiply;
+}
+
+[data-theme="dark"] {
+  --bg-canvas: #161719;
+  --bg-surface: #1E2023;
+  --bg-elevated: #25272B;
+  --bg-hover: rgba(255, 255, 255, 0.05);
+
+  --text-primary: #E6E6E3;
+  --text-secondary: #9A9FA6;
+  --text-muted: #70757D;
+
+  --border-hairline: rgba(255, 255, 255, 0.10);
+  --border-primary: rgba(255, 255, 255, 0.22);
+  --border-focus: #60A5FA;
+
+  --accent: #60A5FA;
+  --accent-hover: #7DB7FB;
+  --accent-soft: rgba(96, 165, 250, 0.14);
+  --accent-text: #0E1726;
+
+  --mode-sky: #243A47;
+  --mode-sky-ink: #A9D3EC;
+  --mode-sage: #223A2D;
+  --mode-sage-ink: #A5D9B9;
+  --mode-rose: #402633;
+  --mode-rose-ink: #E8B1C7;
+  --mode-amber: #3E3320;
+  --mode-amber-ink: #E8CFA0;
+  --mode-lavender: #302B42;
+  --mode-lavender-ink: #C9BEE9;
+  --mode-clay: #3A2E27;
+  --mode-clay-ink: #DDC3B2;
+
+  --shadow-paper: 0 4px 18px rgba(0, 0, 0, 0.32);
+  --shadow-popover: 0 8px 28px rgba(0, 0, 0, 0.44);
+  --marker-blend: screen;
+}
