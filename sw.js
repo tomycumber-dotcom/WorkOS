@@ -1,4 +1,4 @@
-const CACHE_NAME = 'workos-v2.0.3-phase3';
+const CACHE_NAME = 'workos-v2.0.3-fix1';
 const CORE_ASSETS = [
   './index.html',
   './manifest.json',
@@ -40,23 +40,21 @@ self.addEventListener('activate', (event) => {
   );
 });
 
+// Network-first so new GitHub Pages uploads appear immediately; offline falls back to cache.
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
   const reqUrl = new URL(event.request.url);
   if (reqUrl.origin !== self.location.origin) return;
 
   event.respondWith(
-    caches.match(event.request).then((cached) => {
-      const fetchPromise = fetch(event.request)
-        .then((response) => {
-          if (response && response.status === 200 && response.type === 'basic') {
-            const copy = response.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
-          }
-          return response;
-        })
-        .catch(() => cached || caches.match('./index.html'));
-      return cached || fetchPromise;
-    })
+    fetch(event.request)
+      .then((response) => {
+        if (response && response.status === 200 && response.type === 'basic') {
+          const copy = response.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
+        }
+        return response;
+      })
+      .catch(() => caches.match(event.request, { ignoreSearch: true }).then((c) => c || caches.match('./index.html')))
   );
 });
