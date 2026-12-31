@@ -1,5 +1,5 @@
 /* WorkOS v1.0 — Offline-First Service Worker */
-const CACHE_NAME = 'workos-v1.0.0';
+const CACHE_NAME = 'workos-v1.1.0';
 const ASSETS = [
   './',
   './index.html',
