@@ -1,4 +1,4 @@
-const CACHE_NAME = 'workos-v2.0.1-phase1';
+const CACHE_NAME = 'workos-v2.0.2-phase2';
 const CORE_ASSETS = [
   './index.html',
   './manifest.json',
@@ -8,6 +8,11 @@ const CORE_ASSETS = [
   './css/components.css',
   './js/core/font-library.js',
   './js/core/icons-pixel.js',
+  './js/core/schema.js',
+  './js/storage/store.js',
+  './js/storage/migrate-v24.js',
+  './js/domain/input-pointer.js',
+  './js/domain/analytics.js',
   './js/ui/phase1-preview.js',
   './assets/icons/favicon.svg',
   './assets/icons/icon-192.png',
