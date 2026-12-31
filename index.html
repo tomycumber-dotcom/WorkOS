@@ -1,78 +1,95 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<html lang="ar" dir="rtl" data-theme="light">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <meta name="theme-color" content="#FFFFFF">
-  <meta name="description" content="WorkOS — دفتر الإنتاجية الفني الهادئ بأسلوب Notion">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-title" content="WorkOS">
-  <title>WorkOS — دفتر الإنتاجية والعمل</title>
-  <link rel="manifest" href="./manifest.json">
-  <link rel="icon" type="image/svg+xml" href="./assets/icons/icon.svg">
-  <link rel="apple-touch-icon" href="./assets/icons/apple-touch-icon.png">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./css/tokens.css">
-  <link rel="stylesheet" href="./css/layout.css">
-  <link rel="stylesheet" href="./css/components.css">
-  <link rel="stylesheet" href="./css/table.css">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#2F6FEB" />
+  <title>WorkOS</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" href="./assets/icons/favicon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="./assets/icons/icon-192.png" />
+  <link rel="stylesheet" href="./css/tokens-colors.css" />
+  <link rel="stylesheet" href="./css/tokens-typography.css" />
+  <link rel="stylesheet" href="./css/layout.css" />
+  <link rel="stylesheet" href="./css/components.css" />
 </head>
-<body data-paper="dots" data-theme="ink">
-  <header class="top">
-    <div class="brand">
-      <span class="brand-mark" id="brandMark"></span>
-      <span><b>WorkOS</b><i>دفتر الإنتاجية والعمل</i></span>
-    </div>
-    <nav class="nav" id="topNav" aria-label="التنقّل الرئيسي">
-      <button data-view="today" class="on">اليوم</button>
-      <button data-view="activities">الأنشطة والمشاريع</button>
-      <button data-view="analytics">المراجعة والتحليلات</button>
-      <button data-view="settings">الإعدادات والتخصيص</button>
-    </nav>
-    <div class="top-acts">
-      <button class="active-pill" id="activeTimerPill" hidden title="الانتقال إلى الجلسة الجارية"></button>
-      <button class="btn icon sm gh" id="themeBtn" title="تخصيص الدفتر والألوان"></button>
-      <button class="btn icon sm gh" id="cmdBtn" title="البحث السريع والأوامر (Ctrl+K)"></button>
-    </div>
-  </header>
+<body>
+  <div class="app-shell" id="appShell">
+    <aside class="sidebar" id="sidebar" aria-label="الشريط الجانبي">
+      <div class="sidebar-scroll">
+        <div class="paper-card compact">
+          <div class="section-label">لوحة اليوم الفنية (المرحلة 4)</div>
+          <div class="font-heading today-preview-title">مساحة هادئة للتركيز</div>
+          <div class="muted tabular-nums" id="liveClock">--:--</div>
+        </div>
+        <div class="section-label sidebar-note">الأنشطة والفروع (المرحلة 3)</div>
+        <div class="muted sidebar-note">
+          سيُبنى هنا شريط الأنشطة والفروع والدروس مع الإبراز الهرمي (Spotlight).
+        </div>
+      </div>
+    </aside>
 
-  <main class="shell">
-    <section id="view-today"></section>
-    <section id="view-activities" hidden></section>
-    <section id="view-analytics" hidden></section>
-    <section id="view-settings" hidden></section>
-  </main>
+    <div class="workspace">
+      <header class="topbar">
+        <div class="topbar-group">
+          <button class="icon-btn" id="toggleSidebar" type="button" title="إخفاء أو إظهار الشريط الجانبي" aria-label="الشريط الجانبي"></button>
+          <h1 class="brand-title">WorkOS</h1>
+        </div>
 
-  <nav class="bnav" id="bottomNav" aria-label="التنقّل السفلي">
-    <button data-view="today" class="on"></button>
-    <button data-view="activities"></button>
-    <button data-view="analytics"></button>
-    <button data-view="settings"></button>
-  </nav>
+        <nav class="nav-tabs" aria-label="التنقل الرئيسي">
+          <button class="nav-tab active" data-tab="grid" type="button"></button>
+          <button class="nav-tab" data-tab="tasks" type="button"></button>
+          <button class="nav-tab" data-tab="analytics" type="button"></button>
+          <button class="nav-tab" data-tab="archive" type="button"></button>
+        </nav>
 
-  <div class="drawer-layer" id="drawerLayer"></div>
-  <div class="modal-layer" id="modalLayer"></div>
-  <div class="cmd-layer" id="cmdLayer">
-    <div class="scrim" data-cmd-close="1"></div>
-    <div class="cmd-box">
-      <input class="inp" id="cmdQ" placeholder="ابحث عن نشاط، مربع عمل، أو أمر سريع…" autocomplete="off">
-      <div class="cmd-list" id="cmdList"></div>
+        <div class="topbar-group">
+          <button class="icon-btn" id="themeToggle" type="button" title="تبديل الوضع الفاتح والداكن" aria-label="تبديل الوضع"></button>
+          <button class="icon-btn" id="settingsBtn" type="button" title="الإعدادات" aria-label="الإعدادات"></button>
+        </div>
+      </header>
+
+      <main class="main-scroll">
+        <div class="content-container">
+          <section class="paper-card">
+            <div class="card-header-row">
+              <div>
+                <h2 class="card-title">المرحلة 1: الأساس البصري والهيكل</h2>
+                <p class="muted card-subtitle">
+                  معاينة حيّة لعزل الألوان، الأزرق الحيوي المحايد، مكتبة الخطوط، وأيقونات البيكسل الأحادية قبل بناء البيانات والجدول.
+                </p>
+              </div>
+              <button class="btn btn-primary" type="button" id="sampleAccentBtn">إجراء نشط</button>
+            </div>
+
+            <div class="divider-hair"></div>
+
+            <div class="font-picker-grid">
+              <div>
+                <label class="section-label" for="headingFontPick">خط العناوين</label>
+                <select class="select-bare" id="headingFontPick"></select>
+              </div>
+              <div>
+                <label class="section-label" for="uiFontPick">خط الواجهة والجداول</label>
+                <select class="select-bare" id="uiFontPick"></select>
+              </div>
+              <div>
+                <label class="section-label" for="monoFontPick">خط الأرقام والوقت</label>
+                <select class="select-bare" id="monoFontPick"></select>
+              </div>
+            </div>
+
+            <div class="divider-hair"></div>
+
+            <div class="icon-gallery-row" id="iconGallery"></div>
+          </section>
+        </div>
+      </main>
     </div>
   </div>
-  <div id="toasts" aria-live="polite"></div>
-  <input type="file" id="importInput" accept=".json,application/json" hidden>
 
-  <script src="./js/core/schema.js"></script>
-  <script src="./js/core/time.js"></script>
-  <script src="./js/storage/db.js"></script>
-  <script src="./js/storage/migrate-v24.js"></script>
-  <script src="./js/domain/engine.js"></script>
-  <script src="./js/ui/today.js"></script>
-  <script src="./js/ui/activities.js"></script>
-  <script src="./js/ui/analytics.js"></script>
-  <script src="./js/ui/settings.js"></script>
-  <script src="./js/ui/app.js"></script>
+  <script src="./js/core/font-library.js"></script>
+  <script src="./js/core/icons-pixel.js"></script>
+  <script src="./js/ui/phase1-preview.js"></script>
 </body>
 </html>
