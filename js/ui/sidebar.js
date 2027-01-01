@@ -20,8 +20,25 @@
     let addingItemFor = null; // `${actId}|${branchId}`
 
     const icon = global.WorkOSIcons.icon;
+    const todayHost = document.createElement('div');
+    const treeHost = document.createElement('div');
+    let todayPanel = null;
+    let mounted = false;
+
+    function ensureMounted() {
+      if (mounted) return;
+      container.innerHTML = '';
+      container.appendChild(todayHost);
+      container.appendChild(treeHost);
+      if (global.WorkOSTodayPanel) {
+        todayPanel = global.WorkOSTodayPanel.createTodayPanel(todayHost, store);
+        todayPanel.render();
+      }
+      mounted = true;
+    }
 
     function render() {
+      ensureMounted();
       const state = store.getState();
       const session = store.getSession();
       const activeActivities = state.activities.filter((a) => !a.archived);
@@ -111,13 +128,7 @@
         `;
       }).join('');
 
-      container.innerHTML = `
-        <div class="paper-card compact">
-          <div class="section-label">لوحة اليوم الفنية (المرحلة 4)</div>
-          <div class="font-heading today-preview-title">مساحة هادئة للتركيز</div>
-          <div class="muted tabular-nums" id="liveClock">${new Date().toLocaleTimeString('ar-MA', { hour: '2-digit', minute: '2-digit' })}</div>
-        </div>
-
+      treeHost.innerHTML = `
         <div class="tree-header">
           <span class="section-label">الأنشطة والفروع</span>
           <button type="button" class="icon-btn" data-action="toggle-add-act" title="إضافة نشاط" aria-label="إضافة نشاط">${icon('plus', 'sm')}</button>
@@ -134,13 +145,13 @@
     }
 
     function bindEvents() {
-      const addBtn = container.querySelector('[data-action="toggle-add-act"]');
+      const addBtn = treeHost.querySelector('[data-action="toggle-add-act"]');
       if (addBtn) addBtn.addEventListener('click', () => { showAddActivity = !showAddActivity; render(); });
 
-      const cancelAct = container.querySelector('[data-action="cancel-act"]');
+      const cancelAct = treeHost.querySelector('[data-action="cancel-act"]');
       if (cancelAct) cancelAct.addEventListener('click', () => { showAddActivity = false; render(); });
 
-      const actForm = container.querySelector('[data-form="add-activity"]');
+      const actForm = treeHost.querySelector('[data-form="add-activity"]');
       if (actForm) {
         actForm.addEventListener('submit', (e) => {
           e.preventDefault();
@@ -159,7 +170,7 @@
         });
       }
 
-      container.querySelectorAll('[data-toggle-act]').forEach((b) => {
+      treeHost.querySelectorAll('[data-toggle-act]').forEach((b) => {
         b.addEventListener('click', (e) => {
           e.stopPropagation();
           const id = b.dataset.toggleAct;
@@ -168,7 +179,7 @@
         });
       });
 
-      container.querySelectorAll('[data-toggle-branch]').forEach((b) => {
+      treeHost.querySelectorAll('[data-toggle-branch]').forEach((b) => {
         b.addEventListener('click', (e) => {
           e.stopPropagation();
           const id = b.dataset.toggleBranch;
@@ -177,11 +188,11 @@
         });
       });
 
-      container.querySelectorAll('[data-open-branch]').forEach((b) => {
+      treeHost.querySelectorAll('[data-open-branch]').forEach((b) => {
         b.addEventListener('click', () => { addingBranchFor = b.dataset.openBranch; render(); });
       });
 
-      const brForm = container.querySelector('[data-form="add-branch"]');
+      const brForm = treeHost.querySelector('[data-form="add-branch"]');
       if (brForm) {
         brForm.addEventListener('submit', (e) => {
           e.preventDefault();
@@ -193,7 +204,7 @@
         });
       }
 
-      container.querySelectorAll('[data-open-item]').forEach((b) => {
+      treeHost.querySelectorAll('[data-open-item]').forEach((b) => {
         b.addEventListener('click', (e) => {
           e.stopPropagation();
           addingItemFor = b.dataset.openItem;
@@ -201,7 +212,7 @@
         });
       });
 
-      const itForm = container.querySelector('[data-form="add-item"]');
+      const itForm = treeHost.querySelector('[data-form="add-item"]');
       if (itForm) {
         itForm.addEventListener('submit', (e) => {
           e.preventDefault();
@@ -214,7 +225,7 @@
       }
 
       // Hierarchical Spotlight Click Handlers
-      container.querySelectorAll('[data-spot-type]').forEach((el) => {
+      treeHost.querySelectorAll('[data-spot-type]').forEach((el) => {
         el.addEventListener('click', () => {
           const type = el.dataset.spotType;
           const id = el.dataset.spotId;
@@ -229,7 +240,7 @@
         });
       });
 
-      container.querySelectorAll('[data-edit-act]').forEach((btn) => {
+      treeHost.querySelectorAll('[data-edit-act]').forEach((btn) => {
         btn.addEventListener('click', (e) => {
           e.stopPropagation();
           if (sidePeek) sidePeek.openActivity(btn.dataset.editAct);
@@ -237,7 +248,7 @@
       });
     }
 
-    return { render };
+    return { render, renderToday: () => { if (todayPanel) todayPanel.render(); } };
   }
 
   global.WorkOSSidebar = { createSidebar };

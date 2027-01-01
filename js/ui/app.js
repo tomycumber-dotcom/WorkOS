@@ -27,7 +27,9 @@
     ['WorkOSSidePeek', 'js/ui/side-peek.js'],
     ['WorkOSBrushBar', 'js/ui/brush-bar.js'],
     ['WorkOSSidebar', 'js/ui/sidebar.js'],
-    ['WorkOSGridView', 'js/ui/grid-view.js']
+    ['WorkOSGridView', 'js/ui/grid-view.js'],
+    ['WorkOSTodayPanel', 'js/ui/today-panel.js'],
+    ['WorkOSTasksView', 'js/ui/tasks-view.js']
   ];
 
   const missing = REQUIRED.filter(([g]) => !global[g]).map(([, file]) => file);
@@ -58,6 +60,7 @@
     let gridHost = null;
     let brushBar = null;
     let gridView = null;
+    let tasksView = null;
 
     function applyTheme(t) {
       document.documentElement.setAttribute('data-theme', t);
@@ -129,6 +132,13 @@
       brushBar = null;
       gridView = null;
 
+      if (activeTab === 'tasks') {
+        tasksView = global.WorkOSTasksView.createTasksView(mainContent, store);
+        tasksView.render();
+        return;
+      }
+      tasksView = null;
+
       if (activeTab === 'settings') {
         const curFonts = store.getState().settings.fonts || { headingId: 'amiri', uiId: 'readex', monoId: 'jetbrains' };
         mainContent.innerHTML =
@@ -175,16 +185,22 @@
     sidebar.render();
     renderMain();
 
-    store.subscribe(() => {
+    store.subscribe((_s, _sess, reason) => {
+      if (reason && reason.startsWith('today:')) {
+        if (sidebar.renderToday) sidebar.renderToday();
+        return;
+      }
       sidebar.render();
       if (activeTab === 'grid') {
         if (brushBar) brushBar.render();
         if (gridView) gridView.render();
+      } else if (activeTab === 'tasks' && tasksView) {
+        tasksView.render();
       }
     });
 
     if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
-      navigator.serviceWorker.register('./sw.js?v=2.0.3-fix1').then((reg) => {
+      navigator.serviceWorker.register('./sw.js?v=2.0.4-phase4').then((reg) => {
         if (reg && reg.update) reg.update();
       }).catch(() => {});
     }
