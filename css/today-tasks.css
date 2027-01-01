@@ -324,3 +324,10 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* RTL Date Input Fix */
+input[type="date"],
+input[type="datetime-local"] {
+  direction: ltr;
+  text-align: center;
+}

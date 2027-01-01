@@ -1,0 +1,103 @@
+/* WorkOS v2.0 — Independent Stickers & Art Layer */
+
+.stickers-overlay {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 30;
+  overflow: hidden;
+}
+
+.stickers-overlay.is-hidden {
+  display: none;
+}
+
+.sticker-node {
+  position: absolute;
+  pointer-events: auto;
+  cursor: grab;
+  user-select: none;
+  touch-action: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+  padding: 4px;
+  transition: box-shadow var(--motion-fast);
+}
+
+.sticker-node:active {
+  cursor: grabbing;
+}
+
+.sticker-node:hover {
+  box-shadow: 0 0 0 1px var(--border-primary);
+  background: rgba(255, 255, 255, 0.35);
+}
+
+[data-theme="dark"] .sticker-node:hover {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.sticker-node img,
+.sticker-node svg {
+  width: 64px;
+  height: 64px;
+  object-fit: contain;
+  display: block;
+  pointer-events: none;
+}
+
+.sticker-remove {
+  position: absolute;
+  top: -6px;
+  left: -6px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 1px solid var(--border-hairline);
+  background: var(--bg-elevated);
+  color: var(--text-primary);
+  font-size: 11px;
+  line-height: 1;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  padding: 0;
+}
+
+.sticker-node:hover .sticker-remove {
+  display: inline-flex;
+}
+
+.sticker-picker-grid {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.sticker-pick-btn {
+  width: 48px;
+  height: 48px;
+  border-radius: 10px;
+  border: 1px solid var(--border-hairline);
+  background: var(--bg-canvas);
+  color: var(--text-primary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  padding: 6px;
+}
+
+.sticker-pick-btn:hover {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.sticker-pick-btn svg {
+  width: 30px;
+  height: 30px;
+}
