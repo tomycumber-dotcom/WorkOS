@@ -1,0 +1,326 @@
+/* WorkOS v2.0 — Artistic Today Square Panel & Tasks / Manual Timer */
+
+/* Square Artistic Today Panel (Sidebar Top) */
+.today-art-card {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  border-radius: var(--radius-panel);
+  border: 1px solid var(--border-hairline);
+  background: var(--bg-elevated);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 12px;
+  transition: border-color var(--motion-fast);
+}
+
+.today-art-card.has-visual {
+  border-color: transparent;
+  color: #FFFFFF;
+}
+
+.today-art-media {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.today-art-scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to bottom,
+    rgba(16, 18, 22, 0.34) 0%,
+    rgba(16, 18, 22, 0.18) 45%,
+    rgba(16, 18, 22, 0.62) 100%
+  );
+  z-index: 1;
+  pointer-events: none;
+}
+
+.today-art-top,
+.today-art-bottom {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.today-art-bottom {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
+}
+
+.today-clock {
+  font-size: 2rem;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+
+.today-date-label {
+  font-size: var(--fs-meta);
+  opacity: 0.78;
+  margin-top: 4px;
+}
+
+.today-art-card.has-visual .icon-btn {
+  color: rgba(255, 255, 255, 0.88);
+  background: rgba(16, 18, 22, 0.28);
+}
+
+.today-art-card.has-visual .icon-btn:hover {
+  background: rgba(16, 18, 22, 0.48);
+  color: #FFFFFF;
+}
+
+.today-countdown {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px;
+  padding-top: 6px;
+  border-top: 1px solid var(--border-hairline);
+}
+
+.today-art-card.has-visual .today-countdown {
+  border-top-color: rgba(255, 255, 255, 0.26);
+}
+
+.today-cd-title {
+  font-size: var(--fs-meta);
+  opacity: 0.86;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.today-cd-value {
+  font-size: var(--fs-table);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.today-audio-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 6px;
+  border-radius: 9px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-hairline);
+}
+
+.today-art-card.has-visual .today-audio-bar {
+  background: rgba(16, 18, 22, 0.42);
+  border-color: rgba(255, 255, 255, 0.20);
+  color: #FFFFFF;
+}
+
+.today-audio-name {
+  flex: 1;
+  min-width: 0;
+  font-size: 0.68rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.today-editor {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-panel);
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* Tasks & Manual Focus Timer Page */
+.tasks-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 300px;
+  gap: 16px;
+  align-items: start;
+}
+
+.tasks-card {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-panel);
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.task-add-form {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 6px;
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-control);
+  background: var(--bg-surface);
+}
+
+.task-add-input {
+  flex: 1;
+  min-width: 180px;
+  border: none;
+  background: transparent;
+  color: var(--text-primary);
+  font-family: var(--font-ui);
+  font-size: var(--fs-body);
+  padding: 6px 8px;
+}
+
+.task-add-input:focus {
+  outline: none;
+}
+
+.task-filters {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.task-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.task-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 6px;
+  border-bottom: 1px solid var(--border-hairline);
+  transition: background-color var(--motion-fast);
+}
+
+.task-row:last-child {
+  border-bottom: none;
+}
+
+.task-row:hover {
+  background: var(--bg-hover);
+}
+
+.task-check {
+  width: 18px;
+  height: 18px;
+  border-radius: 5px;
+  border: 1px solid var(--border-primary);
+  background: transparent;
+  color: var(--accent-text);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  padding: 0;
+  flex-shrink: 0;
+  transition: background-color var(--motion-fast), border-color var(--motion-fast);
+}
+
+.task-check.done {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+.task-body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.task-title {
+  font-size: var(--fs-body);
+  color: var(--text-primary);
+}
+
+.task-row.is-done .task-title {
+  text-decoration: line-through;
+  color: var(--text-muted);
+}
+
+.task-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: var(--fs-meta);
+  color: var(--text-secondary);
+}
+
+.task-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-hairline);
+  font-size: 0.68rem;
+}
+
+/* Manual Independent Timer Card */
+.timer-card {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-panel);
+  padding: 18px 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  text-align: center;
+}
+
+.timer-display {
+  font-size: 2.65rem;
+  font-weight: 500;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  color: var(--text-primary);
+}
+
+.timer-display.is-running {
+  color: var(--accent);
+}
+
+.timer-presets {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.timer-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+}
+
+.timer-actions .btn {
+  flex: 1;
+}
+
+@media (max-width: 900px) {
+  .tasks-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
