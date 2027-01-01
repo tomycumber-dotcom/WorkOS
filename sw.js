@@ -1,4 +1,4 @@
-const CACHE_NAME = 'workos-v3.2.1-spring-fix';
+const CACHE_NAME = 'workos-v3.3.0-bulletproof-collapse';
 const CORE_ASSETS = [
   './index.html',
   './manifest.json',
@@ -57,7 +57,7 @@ self.addEventListener('fetch', (event) => {
   if (reqUrl.origin !== self.location.origin) return;
 
   event.respondWith(
-    fetch(event.request)
+    fetch(event.request, { cache: 'no-store' })
       .then((response) => {
         if (response && response.status === 200 && response.type === 'basic') {
           const copy = response.clone();
