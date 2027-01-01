@@ -75,7 +75,7 @@
       document.documentElement.setAttribute('data-theme', t);
       themeBtn.innerHTML = icon(t === 'dark' ? 'sun' : 'moon', 'sm');
       if (themeMeta) {
-        themeMeta.setAttribute('content', t === 'dark' ? '#161715' : '#F2F1EC');
+        themeMeta.setAttribute('content', t === 'dark' ? '#17171B' : '#F0F0F3');
       }
     }
 
@@ -188,7 +188,7 @@
     });
 
     if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
-      navigator.serviceWorker.register('./sw.js?v=3.0.0').then((reg) => {
+      navigator.serviceWorker.register('./sw.js?v=3.1.0').then((reg) => {
         if (reg && reg.update) reg.update();
       }).catch(() => {});
     }

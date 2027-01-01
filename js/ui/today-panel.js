@@ -1,7 +1,8 @@
 /**
- * WorkOS — Artistic Today Square Panel
+ * WorkOS — Artistic Today Panel (Detached Top Floating Card)
  * Persistent local image, looping muted video, or focus audio (via IndexedDB),
  * displaying a clean tabular clock + date + optional deadline countdown.
+ * Also provides preview data for the collapsed circular avatar rail.
  */
 (function (global) {
   const MEDIA_KEY = 'today-media';
@@ -28,7 +29,8 @@
     return hours + ' س · ' + mins + ' د';
   }
 
-  function createTodayPanel(container, store) {
+  function createTodayPanel(container, store, options) {
+    const onMediaUpdate = options && typeof options.onMediaUpdate === 'function' ? options.onMediaUpdate : null;
     const icon = () => global.WorkOSIcons.icon;
     let editing = false;
     let audioPlaying = false;
@@ -49,6 +51,17 @@
         audioEl = null;
       }
       audioPlaying = false;
+    }
+
+    function notifyPreview() {
+      if (!onMediaUpdate) return;
+      const tp = store.getState().todayPanel || {};
+      const src = objectUrlCache || tp.mediaData || '';
+      onMediaUpdate({
+        type: tp.mediaType || 'none',
+        src,
+        hasVisual: Boolean(src && (tp.mediaType === 'image' || tp.mediaType === 'video'))
+      });
     }
 
     async function hydratePersistedMedia() {
@@ -117,32 +130,34 @@
                 <span class="today-cd-title">${esc(tp.countdownTitle || 'موعد محدد')}</span>
                 <span class="today-cd-value font-num" data-today-cd>${esc(cdText)}</span>
               </div>
-            ` : (!hasVisual && !hasAudio ? `<div class="today-empty-hint">${ico('image', 'sm')}<span>أضف صورة أو فيديو هادئ للخلفية</span></div>` : '')}
+            ` : (!hasVisual && !hasAudio ? `<button type="button" class="today-empty-hint" data-action="toggle-edit">${ico('image', 'sm')}<span>أضف صورة أو فيديو للوحة</span></button>` : '')}
           </div>
         </div>
       `;
 
       const editorHtml = editing ? `
         <form class="today-editor" data-form="today-edit">
-          <div class="section-label">تخصيص لوحة اليوم الفنية</div>
+          <div class="section-label">تخصيص اللوحة الفنية</div>
           <input class="input" name="cdTitle" type="text" placeholder="عنوان الموعد (مثال: الامتحان النهائي)" value="${esc(tp.countdownTitle || '')}" style="font-size:var(--fs-meta); padding:7px 9px;" />
           <input class="input" name="cdTarget" type="datetime-local" value="${esc(tp.countdownTarget || '')}" style="font-size:var(--fs-meta); padding:7px 9px;" />
           <label class="section-label" for="tpFile" style="margin-top:2px;">صورة / فيديو صامت / صوت تركيز</label>
           <input id="tpFile" type="file" accept="image/*,video/*,audio/*" style="font-size:0.72rem; color:var(--text-secondary);" />
           <div style="display:flex; gap:6px; margin-top:2px;">
             <button class="btn btn-primary btn-sm" type="submit" style="flex:1;">حفظ</button>
-            <button class="btn btn-ghost btn-sm" type="button" data-action="clear-media">مسح الوسائط</button>
+            <button class="btn btn-ghost btn-sm" type="button" data-action="clear-media">مسح</button>
           </div>
         </form>
       ` : '';
 
       container.innerHTML = cardHtml + editorHtml;
+      notifyPreview();
       bindEvents();
     }
 
     function bindEvents() {
-      const editBtn = container.querySelector('[data-action="toggle-edit"]');
-      if (editBtn) editBtn.addEventListener('click', () => { editing = !editing; render(); });
+      container.querySelectorAll('[data-action="toggle-edit"]').forEach((btn) => {
+        btn.addEventListener('click', () => { editing = !editing; render(); });
+      });
 
       const clearBtn = container.querySelector('[data-action="clear-media"]');
       if (clearBtn) {
@@ -209,14 +224,12 @@
           revokeCache();
           objectUrlCache = URL.createObjectURL(file);
 
-          // Persist image, video, or audio directly in IndexedDB so it survives refresh
           if (global.WorkOSMediaDB) {
             await global.WorkOSMediaDB.put(MEDIA_KEY, file, { type, name: file.name });
             finish({ mediaType: type, mediaData: '', mediaName: file.name });
             return;
           }
 
-          // Fallback only if IndexedDB is unavailable and file is small image
           if (type === 'image' && file.size <= 900 * 1024 && typeof FileReader !== 'undefined') {
             const reader = new FileReader();
             reader.onload = () => {
@@ -234,6 +247,15 @@
 
     return {
       render,
+      getPreview: () => {
+        const tp = store.getState().todayPanel || {};
+        const src = objectUrlCache || tp.mediaData || '';
+        return {
+          type: tp.mediaType || 'none',
+          src,
+          hasVisual: Boolean(src && (tp.mediaType === 'image' || tp.mediaType === 'video'))
+        };
+      },
       destroy: () => {
         clearInterval(timer);
         stopAudio();

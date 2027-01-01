@@ -1,15 +1,17 @@
 /**
- * WorkOS — Hierarchical Sidebar (Domains -> Activities -> Branches -> Items)
- * Full CRUD (add/edit/done/delete), Spotlight highlighting, and compact 64px rail view.
+ * WorkOS — Floating Dual-Card Sidebar
+ * Top detached card: Artistic Today Panel (collapses to circular avatar/day pill).
+ * Bottom detached card: Hierarchical Tree (Domains -> Activities -> Branches -> Items)
+ * with pinned Violet CTA button (collapses to compact icon rail with violet + button).
  */
 (function (global) {
-  const MILDLINER_PRESETS = [
-    '#4A6B56', // Sage
-    '#6C98B4', // Slate Blue
-    '#C76F45', // Terracotta
-    '#D6A856', // Honey Amber
-    '#C9858C', // Dusty Rose
-    '#8E84B5'  // Stone Lavender
+  const PRESET_COLORS = [
+    '#9B4DFF', // Electric Violet
+    '#608FC2', // Slate Blue
+    '#67A089', // Clean Sage
+    '#D6A54F', // Honey Amber
+    '#C87996', // Soft Rose
+    '#B86ED6'  // Orchid
   ];
 
   function esc(str) {
@@ -25,85 +27,149 @@
     const expandedBranches = new Set();
     let showAddActivity = false;
     let showAddDomain = false;
-    let selectedActColor = MILDLINER_PRESETS[0];
+    let selectedActColor = PRESET_COLORS[0];
     let addingBranchFor = null;
     let addingItemFor = null; // `${actId}|${branchId}`
     let editingNode = null;   // { kind: 'domain'|'branch'|'item', actId?, branchId?, id, name }
+    let mediaPreview = { type: 'none', src: '', hasVisual: false };
 
     const icon = () => global.WorkOSIcons.icon;
-    const todayHost = document.createElement('div');
-    const treeHost = document.createElement('div');
-    const railHost = document.createElement('div');
-    railHost.className = 'sidebar-rail';
+
+    // Detached Top Floating Card (Artistic Media + Clock)
+    const topCard = document.createElement('div');
+    topCard.className = 'sidebar-top-card';
+
+    const topExpanded = document.createElement('div');
+    topExpanded.className = 'sidebar-top-expanded';
+
+    const railTop = document.createElement('div');
+    railTop.className = 'sidebar-rail-top';
+
+    topCard.appendChild(topExpanded);
+    topCard.appendChild(railTop);
+
+    // Detached Bottom Floating Tall Card (Tree + Violet CTA)
+    const mainCard = document.createElement('div');
+    mainCard.className = 'sidebar-main-card';
+
+    const mainScroll = document.createElement('div');
+    mainScroll.className = 'sidebar-main-scroll';
+
+    const ctaWrap = document.createElement('div');
+    ctaWrap.className = 'sidebar-cta-wrap';
+
+    const railMain = document.createElement('div');
+    railMain.className = 'sidebar-rail-main';
+
+    mainCard.appendChild(mainScroll);
+    mainCard.appendChild(ctaWrap);
+    mainCard.appendChild(railMain);
 
     let todayPanel = null;
     let mounted = false;
 
-    function ensureMounted() {
-      if (mounted) return;
-      container.innerHTML = '';
-      container.appendChild(todayHost);
-      container.appendChild(treeHost);
-
-      const parentSidebar = container.closest('.sidebar');
-      if (parentSidebar && !parentSidebar.querySelector('.sidebar-rail')) {
-        parentSidebar.appendChild(railHost);
-      }
-
-      if (global.WorkOSTodayPanel) {
-        todayPanel = global.WorkOSTodayPanel.createTodayPanel(todayHost, store);
-        todayPanel.render();
-      }
-      mounted = true;
-    }
-
-    function renderRail(activeActivities, spot) {
-      const ico = icon();
+    function renderRailTop() {
       const now = new Date();
       const dayNum = String(now.getDate());
-      railHost.innerHTML = `
-        <button type="button" class="rail-dot-btn" data-rail-expand title="توسيع الشريط الجانبي" aria-label="توسيع الشريط الجانبي">
-          <span class="font-num" style="font-size:0.78rem; font-weight:700; color:var(--accent-terracotta);">${dayNum}</span>
-        </button>
-        <div class="divider-hair" style="width:28px; margin:2px 0;"></div>
-        ${activeActivities.map((act) => {
-          const isSpot = spot.type === 'activity' && spot.id === act.id;
-          return `
-            <button type="button" class="rail-dot-btn ${isSpot ? 'active' : ''}" data-rail-act="${esc(act.id)}" title="${esc(act.name)}" aria-label="${esc(act.name)}">
-              <span class="rail-color-swatch" style="background:${esc(act.color || MILDLINER_PRESETS[0])};"></span>
-            </button>
-          `;
-        }).join('')}
-        <button type="button" class="rail-dot-btn" data-rail-add title="إضافة نشاط" aria-label="إضافة نشاط" style="color:var(--text-muted); margin-top:4px;">
-          ${ico('plus', 'sm')}
+      let innerHtml = `<span class="font-num" style="font-size:0.86rem; font-weight:700;">${dayNum}</span>`;
+      if (mediaPreview.hasVisual && mediaPreview.type === 'image') {
+        innerHtml = `<img src="${esc(mediaPreview.src)}" alt="" />`;
+      } else if (mediaPreview.hasVisual && mediaPreview.type === 'video') {
+        innerHtml = `<video src="${esc(mediaPreview.src)}" autoplay loop muted playsinline></video>`;
+      }
+
+      railTop.innerHTML = `
+        <button type="button" class="rail-avatar-btn" data-rail-expand title="توسيع الشريط الجانبي" aria-label="توسيع الشريط الجانبي">
+          ${innerHtml}
         </button>
       `;
 
-      const expBtn = railHost.querySelector('[data-rail-expand]');
+      const expBtn = railTop.querySelector('[data-rail-expand]');
       if (expBtn) {
         expBtn.addEventListener('click', () => {
           const shell = container.closest('.app-shell');
           if (shell) shell.classList.remove('sidebar-collapsed');
         });
       }
+    }
 
-      const addBtn = railHost.querySelector('[data-rail-add]');
+    function ensureMounted() {
+      if (mounted) return;
+      container.innerHTML = '';
+      container.appendChild(topCard);
+      container.appendChild(mainCard);
+
+      if (global.WorkOSTodayPanel) {
+        todayPanel = global.WorkOSTodayPanel.createTodayPanel(topExpanded, store, {
+          onMediaUpdate: (preview) => {
+            mediaPreview = preview || { type: 'none', src: '', hasVisual: false };
+            renderRailTop();
+          }
+        });
+        todayPanel.render();
+      }
+      renderRailTop();
+      mounted = true;
+    }
+
+    function renderRailMain(activeActivities, spot) {
+      const ico = icon();
+      railMain.innerHTML = `
+        <div class="rail-items-scroll">
+          ${activeActivities.map((act) => {
+            const isSpot = spot.type === 'activity' && spot.id === act.id;
+            return `
+              <button type="button" class="rail-dot-btn ${isSpot ? 'active' : ''}" data-rail-act="${esc(act.id)}" title="${esc(act.name)}" aria-label="${esc(act.name)}">
+                <span class="rail-color-swatch" style="background:${esc(act.color || PRESET_COLORS[0])};"></span>
+              </button>
+            `;
+          }).join('')}
+        </div>
+        <button type="button" class="rail-cta-btn" data-rail-add title="إضافة نشاط جديد" aria-label="إضافة نشاط جديد">
+          ${ico('plus', 'sm')}
+        </button>
+      `;
+
+      const addBtn = railMain.querySelector('[data-rail-add]');
       if (addBtn) {
         addBtn.addEventListener('click', () => {
           const shell = container.closest('.app-shell');
           if (shell) shell.classList.remove('sidebar-collapsed');
           showAddActivity = true;
+          showAddDomain = false;
           render();
         });
       }
 
-      railHost.querySelectorAll('[data-rail-act]').forEach((btn) => {
+      railMain.querySelectorAll('[data-rail-act]').forEach((btn) => {
         btn.addEventListener('click', () => {
           const id = btn.dataset.railAct;
           store.setSession({ activeActivityId: id, activeBranchId: null, activeItemId: null }, 'brush');
           store.toggleSpotlight('activity', id);
         });
       });
+    }
+
+    function renderCtaFooter() {
+      const ico = icon();
+      ctaWrap.innerHTML = `
+        <button type="button" class="sidebar-cta-btn" data-action="cta-add-act">
+          ${ico('plus', 'sm')}
+          <span>نشاط جديد</span>
+        </button>
+      `;
+      const btn = ctaWrap.querySelector('[data-action="cta-add-act"]');
+      if (btn) {
+        btn.addEventListener('click', () => {
+          showAddActivity = !showAddActivity;
+          showAddDomain = false;
+          render();
+          if (showAddActivity) {
+            const input = mainScroll.querySelector('input[name="actName"]');
+            if (input) input.focus();
+          }
+        });
+      }
     }
 
     function renderActivityNode(act, spot) {
@@ -173,7 +239,7 @@
                       }
                       return `
                         <div class="tree-row ${isSpotIt ? 'active-spot' : ''} ${it.done ? 'is-done' : ''}">
-                          <span class="color-dot round" style="width:5px; height:5px; background:${it.done ? 'var(--accent-sage)' : 'var(--text-muted)'}; margin-inline:4px;"></span>
+                          <span class="color-dot round" style="width:5px; height:5px; background:${it.done ? 'var(--accent-violet)' : 'var(--text-muted)'}; margin-inline:4px;"></span>
                           <span class="tree-row-label tree-sub-label" data-spot-type="item" data-spot-id="${esc(it.id)}" data-branch-id="${esc(br.id)}" data-act-id="${esc(act.id)}">${esc(it.name)}</span>
                           <div class="tree-row-actions">
                             <button type="button" class="tree-mini-btn" data-toggle-done-item="${esc(itKey)}" title="${it.done ? 'إعادة فتح' : 'تم'}">${ico('check', 'sm')}</button>
@@ -209,7 +275,7 @@
         <div class="tree-activity">
           <div class="tree-row ${isSpotAct ? 'active-spot' : ''}">
             <button type="button" class="tree-mini-btn" data-toggle-act="${esc(act.id)}" aria-label="توسيع النشاط">${ico(isExp ? 'chevronDown' : 'chevronLeft', 'sm')}</button>
-            <span class="act-color-bar" style="background:${esc(act.color || MILDLINER_PRESETS[0])}"></span>
+            <span class="act-color-bar" style="background:${esc(act.color || PRESET_COLORS[0])}"></span>
             <span class="tree-row-label" data-spot-type="activity" data-spot-id="${esc(act.id)}">${esc(act.name)}</span>
             <div class="tree-row-actions">
               <button type="button" class="tree-mini-btn" data-edit-act="${esc(act.id)}" title="إعدادات النشاط">${ico('settings', 'sm')}</button>
@@ -229,7 +295,9 @@
       const activeActivities = (state.activities || []).filter((a) => !a.archived);
       const spot = session.spotlight || { type: 'none', id: null };
 
-      renderRail(activeActivities, spot);
+      renderRailTop();
+      renderRailMain(activeActivities, spot);
+      renderCtaFooter();
 
       const addDomainForm = showAddDomain ? `
         <form class="inline-add-form" data-form="add-domain">
@@ -263,7 +331,7 @@
             <input class="input font-num" name="capacity" type="number" min="1" max="16" value="4" title="السعة اليومية" style="width:56px; padding:6px;" />
           </div>
           <div class="inline-color-swatches" role="group" aria-label="اختر لون النشاط">
-            ${MILDLINER_PRESETS.map((hex) => `
+            ${PRESET_COLORS.map((hex) => `
               <button type="button" class="swatch-btn ${selectedActColor === hex ? 'selected' : ''}" data-pick-act-color="${hex}" style="background:${hex};" title="${hex}"></button>
             `).join('')}
             <input type="color" name="actColor" value="${selectedActColor}" title="لون مخصص" style="width:24px; height:24px; border:1px solid var(--border-subtle); border-radius:6px; padding:1px; background:var(--bg-surface); cursor:pointer;" />
@@ -275,7 +343,6 @@
         </form>
       ` : '';
 
-      // Group activities by optional Domains
       const groupedHtml = [];
       domains.forEach((dom) => {
         const list = activeActivities.filter((a) => a.domainId === dom.id);
@@ -316,29 +383,28 @@
         `);
       }
 
-      treeHost.innerHTML = `
+      mainScroll.innerHTML = `
         <div class="tree-header">
           <span class="section-label">الأنشطة والفروع</span>
           <div class="tree-header-actions">
             <button type="button" class="icon-btn" data-action="toggle-add-domain" title="إضافة مجال" aria-label="إضافة مجال" style="width:28px; height:28px;">${ico('folder', 'sm')}</button>
-            <button type="button" class="icon-btn" data-action="toggle-add-act" title="إضافة نشاط" aria-label="إضافة نشاط" style="width:28px; height:28px;">${ico('plus', 'sm')}</button>
           </div>
         </div>
         ${addDomainForm}
         ${addActForm}
-        ${groupedHtml.join('') || '<div class="muted sidebar-note">اضغط + لإضافة أول نشاط أو مشروع.</div>'}
+        ${groupedHtml.join('') || '<div class="muted sidebar-note" style="padding:8px;">اضغط زر «نشاط جديد» بالأسفل للبدء.</div>'}
       `;
 
       bindEvents();
     }
 
     function bindEvents() {
-      const addDomBtn = treeHost.querySelector('[data-action="toggle-add-domain"]');
+      const addDomBtn = mainScroll.querySelector('[data-action="toggle-add-domain"]');
       if (addDomBtn) addDomBtn.addEventListener('click', () => { showAddDomain = !showAddDomain; showAddActivity = false; render(); });
-      const cancelDom = treeHost.querySelector('[data-action="cancel-domain"]');
+      const cancelDom = mainScroll.querySelector('[data-action="cancel-domain"]');
       if (cancelDom) cancelDom.addEventListener('click', () => { showAddDomain = false; render(); });
 
-      const domForm = treeHost.querySelector('[data-form="add-domain"]');
+      const domForm = mainScroll.querySelector('[data-form="add-domain"]');
       if (domForm) {
         domForm.addEventListener('submit', (e) => {
           e.preventDefault();
@@ -349,21 +415,19 @@
         });
       }
 
-      const addBtn = treeHost.querySelector('[data-action="toggle-add-act"]');
-      if (addBtn) addBtn.addEventListener('click', () => { showAddActivity = !showAddActivity; showAddDomain = false; render(); });
-      const cancelAct = treeHost.querySelector('[data-action="cancel-act"]');
+      const cancelAct = mainScroll.querySelector('[data-action="cancel-act"]');
       if (cancelAct) cancelAct.addEventListener('click', () => { showAddActivity = false; render(); });
 
-      treeHost.querySelectorAll('[data-pick-act-color]').forEach((sw) => {
+      mainScroll.querySelectorAll('[data-pick-act-color]').forEach((sw) => {
         sw.addEventListener('click', () => {
           selectedActColor = sw.dataset.pickActColor;
-          const colorInput = treeHost.querySelector('[data-form="add-activity"] input[name="actColor"]');
+          const colorInput = mainScroll.querySelector('[data-form="add-activity"] input[name="actColor"]');
           if (colorInput) colorInput.value = selectedActColor;
-          treeHost.querySelectorAll('[data-pick-act-color]').forEach((x) => x.classList.toggle('selected', x === sw));
+          mainScroll.querySelectorAll('[data-pick-act-color]').forEach((x) => x.classList.toggle('selected', x === sw));
         });
       });
 
-      const actForm = treeHost.querySelector('[data-form="add-activity"]');
+      const actForm = mainScroll.querySelector('[data-form="add-activity"]');
       if (actForm) {
         actForm.addEventListener('submit', (e) => {
           e.preventDefault();
@@ -384,14 +448,14 @@
       }
 
       // Edit Domain
-      treeHost.querySelectorAll('[data-edit-domain]').forEach((b) => {
+      mainScroll.querySelectorAll('[data-edit-domain]').forEach((b) => {
         b.addEventListener('click', (e) => {
           e.stopPropagation();
           editingNode = { kind: 'domain', id: b.dataset.editDomain, name: b.dataset.name };
           render();
         });
       });
-      const edDomForm = treeHost.querySelector('[data-form="edit-domain"]');
+      const edDomForm = mainScroll.querySelector('[data-form="edit-domain"]');
       if (edDomForm) {
         edDomForm.addEventListener('submit', (e) => {
           e.preventDefault();
@@ -405,7 +469,7 @@
           editingNode = null;
         });
       }
-      treeHost.querySelectorAll('[data-del-domain]').forEach((b) => {
+      mainScroll.querySelectorAll('[data-del-domain]').forEach((b) => {
         b.addEventListener('click', (e) => {
           e.stopPropagation();
           const domId = b.dataset.delDomain;
@@ -418,7 +482,7 @@
       });
 
       // Toggle Expand
-      treeHost.querySelectorAll('[data-toggle-act]').forEach((b) => {
+      mainScroll.querySelectorAll('[data-toggle-act]').forEach((b) => {
         b.addEventListener('click', (e) => {
           e.stopPropagation();
           const id = b.dataset.toggleAct;
@@ -426,7 +490,7 @@
           render();
         });
       });
-      treeHost.querySelectorAll('[data-toggle-branch]').forEach((b) => {
+      mainScroll.querySelectorAll('[data-toggle-branch]').forEach((b) => {
         b.addEventListener('click', (e) => {
           e.stopPropagation();
           const id = b.dataset.toggleBranch;
@@ -436,15 +500,15 @@
       });
 
       // Cancel inline forms
-      treeHost.querySelectorAll('[data-action="cancel-edit"]').forEach((b) => b.addEventListener('click', () => { editingNode = null; render(); }));
-      treeHost.querySelectorAll('[data-action="cancel-branch"]').forEach((b) => b.addEventListener('click', () => { addingBranchFor = null; render(); }));
-      treeHost.querySelectorAll('[data-action="cancel-item"]').forEach((b) => b.addEventListener('click', () => { addingItemFor = null; render(); }));
+      mainScroll.querySelectorAll('[data-action="cancel-edit"]').forEach((b) => b.addEventListener('click', () => { editingNode = null; render(); }));
+      mainScroll.querySelectorAll('[data-action="cancel-branch"]').forEach((b) => b.addEventListener('click', () => { addingBranchFor = null; render(); }));
+      mainScroll.querySelectorAll('[data-action="cancel-item"]').forEach((b) => b.addEventListener('click', () => { addingItemFor = null; render(); }));
 
       // Branches CRUD
-      treeHost.querySelectorAll('[data-open-branch]').forEach((b) => {
+      mainScroll.querySelectorAll('[data-open-branch]').forEach((b) => {
         b.addEventListener('click', () => { addingBranchFor = b.dataset.openBranch; addingItemFor = null; render(); });
       });
-      const brForm = treeHost.querySelector('[data-form="add-branch"]');
+      const brForm = mainScroll.querySelector('[data-form="add-branch"]');
       if (brForm) {
         brForm.addEventListener('submit', (e) => {
           e.preventDefault();
@@ -455,7 +519,7 @@
           if (br) expandedBranches.add(br.id);
         });
       }
-      treeHost.querySelectorAll('[data-edit-branch]').forEach((b) => {
+      mainScroll.querySelectorAll('[data-edit-branch]').forEach((b) => {
         b.addEventListener('click', (e) => {
           e.stopPropagation();
           const [actId, brId] = b.dataset.editBranch.split('|');
@@ -463,7 +527,7 @@
           render();
         });
       });
-      const edBrForm = treeHost.querySelector('[data-form="edit-branch"]');
+      const edBrForm = mainScroll.querySelector('[data-form="edit-branch"]');
       if (edBrForm) {
         edBrForm.addEventListener('submit', (e) => {
           e.preventDefault();
@@ -478,7 +542,7 @@
           editingNode = null;
         });
       }
-      treeHost.querySelectorAll('[data-toggle-done-branch]').forEach((b) => {
+      mainScroll.querySelectorAll('[data-toggle-done-branch]').forEach((b) => {
         b.addEventListener('click', (e) => {
           e.stopPropagation();
           const [actId, brId] = b.dataset.toggleDoneBranch.split('|');
@@ -489,7 +553,7 @@
           }, 'branch:toggle');
         });
       });
-      treeHost.querySelectorAll('[data-del-branch]').forEach((b) => {
+      mainScroll.querySelectorAll('[data-del-branch]').forEach((b) => {
         b.addEventListener('click', (e) => {
           e.stopPropagation();
           const [actId, brId] = b.dataset.delBranch.split('|');
@@ -502,7 +566,7 @@
       });
 
       // Items CRUD
-      treeHost.querySelectorAll('[data-open-item]').forEach((b) => {
+      mainScroll.querySelectorAll('[data-open-item]').forEach((b) => {
         b.addEventListener('click', (e) => {
           e.stopPropagation();
           addingItemFor = b.dataset.openItem;
@@ -510,7 +574,7 @@
           render();
         });
       });
-      const itForm = treeHost.querySelector('[data-form="add-item"]');
+      const itForm = mainScroll.querySelector('[data-form="add-item"]');
       if (itForm) {
         itForm.addEventListener('submit', (e) => {
           e.preventDefault();
@@ -521,7 +585,7 @@
           addingItemFor = null;
         });
       }
-      treeHost.querySelectorAll('[data-edit-item]').forEach((b) => {
+      mainScroll.querySelectorAll('[data-edit-item]').forEach((b) => {
         b.addEventListener('click', (e) => {
           e.stopPropagation();
           const [actId, brId, itId] = b.dataset.editItem.split('|');
@@ -529,7 +593,7 @@
           render();
         });
       });
-      const edItForm = treeHost.querySelector('[data-form="edit-item"]');
+      const edItForm = mainScroll.querySelector('[data-form="edit-item"]');
       if (edItForm) {
         edItForm.addEventListener('submit', (e) => {
           e.preventDefault();
@@ -545,7 +609,7 @@
           editingNode = null;
         });
       }
-      treeHost.querySelectorAll('[data-toggle-done-item]').forEach((b) => {
+      mainScroll.querySelectorAll('[data-toggle-done-item]').forEach((b) => {
         b.addEventListener('click', (e) => {
           e.stopPropagation();
           const [actId, brId, itId] = b.dataset.toggleDoneItem.split('|');
@@ -557,7 +621,7 @@
           }, 'item:toggle');
         });
       });
-      treeHost.querySelectorAll('[data-del-item]').forEach((b) => {
+      mainScroll.querySelectorAll('[data-del-item]').forEach((b) => {
         b.addEventListener('click', (e) => {
           e.stopPropagation();
           const [actId, brId, itId] = b.dataset.delItem.split('|');
@@ -570,7 +634,7 @@
       });
 
       // Hierarchical Spotlight Click Handlers
-      treeHost.querySelectorAll('[data-spot-type]').forEach((el) => {
+      mainScroll.querySelectorAll('[data-spot-type]').forEach((el) => {
         el.addEventListener('click', () => {
           const type = el.dataset.spotType;
           const id = el.dataset.spotId;
@@ -585,7 +649,7 @@
         });
       });
 
-      treeHost.querySelectorAll('[data-edit-act]').forEach((btn) => {
+      mainScroll.querySelectorAll('[data-edit-act]').forEach((btn) => {
         btn.addEventListener('click', (e) => {
           e.stopPropagation();
           if (sidePeek) sidePeek.openActivity(btn.dataset.editAct);
