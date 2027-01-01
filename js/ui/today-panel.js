@@ -1,8 +1,9 @@
 /**
- * WorkOS — Artistic Today Panel (Detached Top Floating Card)
- * Persistent local image, looping muted video, or focus audio (via IndexedDB),
- * displaying a clean tabular clock + date + optional deadline countdown.
- * Also provides preview data for the collapsed circular avatar rail.
+ * WorkOS — Artistic Today Panel (1:1 Detached Top Card)
+ * Persistent local image, looping muted video, or focus audio (via IndexedDB).
+ * Extracts the dominant color from the uploaded image/video and exposes it via
+ * CSS var `--dominant-art-color` so the collapsed detached card becomes a pure
+ * solid dominant-color block with zero content.
  */
 (function (global) {
   const MEDIA_KEY = 'today-media';
@@ -27,6 +28,91 @@
     if (days > 0) return days + ' يوم · ' + hours + ' س';
     const mins = Math.floor((diffMs % 3600000) / 60000);
     return hours + ' س · ' + mins + ' د';
+  }
+
+  function applyDominantColor(hex) {
+    if (typeof document === 'undefined') return;
+    if (hex) {
+      document.documentElement.style.setProperty('--dominant-art-color', hex);
+    } else {
+      document.documentElement.style.removeProperty('--dominant-art-color');
+    }
+  }
+
+  function extractColorFromDrawable(drawable) {
+    try {
+      const canvas = document.createElement('canvas');
+      const size = 24;
+      canvas.width = size;
+      canvas.height = size;
+      const ctx = canvas.getContext('2d', { willReadFrequently: true });
+      if (!ctx) return null;
+      ctx.drawImage(drawable, 0, 0, size, size);
+      const data = ctx.getImageData(0, 0, size, size).data;
+
+      // Quantized bucket voting favoring moderately saturated, non-extreme tones
+      const buckets = new Map();
+      for (let i = 0; i < data.length; i += 4) {
+        const a = data[i + 3];
+        if (a < 180) continue;
+        const r = data[i];
+        const g = data[i + 1];
+        const b = data[i + 2];
+        const max = Math.max(r, g, b);
+        const min = Math.min(r, g, b);
+        const sat = max === 0 ? 0 : (max - min) / max;
+        const lum = (r + g + b) / 3;
+        // Skip near-pure white or pure black if better colors exist
+        const weight = (lum < 22 || lum > 238) ? 0.35 : (1 + sat * 2.5);
+        const key = ((r >> 5) << 6) | ((g >> 5) << 3) | (b >> 5);
+        const prev = buckets.get(key) || { w: 0, r: 0, g: 0, b: 0, c: 0 };
+        prev.w += weight;
+        prev.r += r;
+        prev.g += g;
+        prev.b += b;
+        prev.c += 1;
+        buckets.set(key, prev);
+      }
+
+      let best = null;
+      buckets.forEach((v) => {
+        if (!best || v.w > best.w) best = v;
+      });
+      if (!best || best.c === 0) return null;
+
+      const rr = Math.round(best.r / best.c);
+      const gg = Math.round(best.g / best.c);
+      const bb = Math.round(best.b / best.c);
+      return '#' + [rr, gg, bb].map((n) => Math.max(0, Math.min(255, n)).toString(16).padStart(2, '0')).join('');
+    } catch (_) {
+      return null;
+    }
+  }
+
+  function extractDominantColor(src, type) {
+    return new Promise((resolve) => {
+      if (!src || (type !== 'image' && type !== 'video') || typeof document === 'undefined') {
+        resolve(null);
+        return;
+      }
+      if (type === 'image') {
+        const img = new Image();
+        img.crossOrigin = 'anonymous';
+        img.onload = () => resolve(extractColorFromDrawable(img));
+        img.onerror = () => resolve(null);
+        img.src = src;
+        return;
+      }
+      const video = document.createElement('video');
+      video.crossOrigin = 'anonymous';
+      video.muted = true;
+      video.playsInline = true;
+      video.currentTime = 0.2;
+      const done = () => resolve(extractColorFromDrawable(video));
+      video.addEventListener('loadeddata', done, { once: true });
+      video.addEventListener('error', () => resolve(null), { once: true });
+      video.src = src;
+    });
   }
 
   function createTodayPanel(container, store, options) {
@@ -54,14 +140,35 @@
     }
 
     function notifyPreview() {
-      if (!onMediaUpdate) return;
       const tp = store.getState().todayPanel || {};
       const src = objectUrlCache || tp.mediaData || '';
-      onMediaUpdate({
-        type: tp.mediaType || 'none',
-        src,
-        hasVisual: Boolean(src && (tp.mediaType === 'image' || tp.mediaType === 'video'))
-      });
+      const hasVisual = Boolean(src && (tp.mediaType === 'image' || tp.mediaType === 'video'));
+      if (hasVisual && tp.dominantColor) {
+        applyDominantColor(tp.dominantColor);
+      } else if (!hasVisual) {
+        applyDominantColor(null);
+      }
+      if (onMediaUpdate) {
+        onMediaUpdate({
+          type: tp.mediaType || 'none',
+          src,
+          hasVisual,
+          dominantColor: tp.dominantColor || null
+        });
+      }
+    }
+
+    async function syncDominantColor(src, type) {
+      const hex = await extractDominantColor(src, type);
+      if (hex) {
+        applyDominantColor(hex);
+        const cur = (store.getState().todayPanel || {}).dominantColor;
+        if (cur !== hex) {
+          store.mutate((s) => {
+            s.todayPanel.dominantColor = hex;
+          }, 'today:color');
+        }
+      }
     }
 
     async function hydratePersistedMedia() {
@@ -71,6 +178,10 @@
       if (record && record.blob) {
         revokeCache();
         objectUrlCache = URL.createObjectURL(record.blob);
+        const tp = store.getState().todayPanel || {};
+        if (!tp.dominantColor && (tp.mediaType === 'image' || tp.mediaType === 'video')) {
+          syncDominantColor(objectUrlCache, tp.mediaType);
+        }
         render();
       }
     }
@@ -100,6 +211,14 @@
       const hasVisual = Boolean(src && (tp.mediaType === 'image' || tp.mediaType === 'video'));
       const hasAudio = Boolean(src && tp.mediaType === 'audio');
       const cdText = formatCountdown(tp.countdownTarget);
+
+      if (hasVisual && tp.dominantColor) {
+        applyDominantColor(tp.dominantColor);
+      } else if (hasVisual && !tp.dominantColor) {
+        syncDominantColor(src, tp.mediaType);
+      } else {
+        applyDominantColor(null);
+      }
 
       let mediaHtml = '';
       if (hasVisual && tp.mediaType === 'image') {
@@ -164,11 +283,13 @@
         clearBtn.addEventListener('click', async () => {
           stopAudio();
           revokeCache();
+          applyDominantColor(null);
           if (global.WorkOSMediaDB) await global.WorkOSMediaDB.remove(MEDIA_KEY);
           store.mutate((s) => {
             s.todayPanel.mediaType = 'none';
             s.todayPanel.mediaData = '';
             s.todayPanel.mediaName = '';
+            s.todayPanel.dominantColor = '';
           }, 'today:clear');
         });
       }
@@ -224,9 +345,12 @@
           revokeCache();
           objectUrlCache = URL.createObjectURL(file);
 
+          const domColor = await extractDominantColor(objectUrlCache, type);
+          if (domColor) applyDominantColor(domColor);
+
           if (global.WorkOSMediaDB) {
             await global.WorkOSMediaDB.put(MEDIA_KEY, file, { type, name: file.name });
-            finish({ mediaType: type, mediaData: '', mediaName: file.name });
+            finish({ mediaType: type, mediaData: '', mediaName: file.name, dominantColor: domColor || '' });
             return;
           }
 
@@ -234,12 +358,12 @@
             const reader = new FileReader();
             reader.onload = () => {
               revokeCache();
-              finish({ mediaType: 'image', mediaData: String(reader.result || ''), mediaName: file.name });
+              finish({ mediaType: 'image', mediaData: String(reader.result || ''), mediaName: file.name, dominantColor: domColor || '' });
             };
             reader.onerror = () => finish(null);
             reader.readAsDataURL(file);
           } else {
-            finish({ mediaType: type, mediaData: '', mediaName: file.name });
+            finish({ mediaType: type, mediaData: '', mediaName: file.name, dominantColor: domColor || '' });
           }
         });
       }
@@ -247,15 +371,6 @@
 
     return {
       render,
-      getPreview: () => {
-        const tp = store.getState().todayPanel || {};
-        const src = objectUrlCache || tp.mediaData || '';
-        return {
-          type: tp.mediaType || 'none',
-          src,
-          hasVisual: Boolean(src && (tp.mediaType === 'image' || tp.mediaType === 'video'))
-        };
-      },
       destroy: () => {
         clearInterval(timer);
         stopAudio();

@@ -69,20 +69,7 @@
     let mounted = false;
 
     function renderRailTop() {
-      const now = new Date();
-      const dayNum = String(now.getDate());
-      let innerHtml = `<span class="font-num" style="font-size:0.86rem; font-weight:700;">${dayNum}</span>`;
-      if (mediaPreview.hasVisual && mediaPreview.type === 'image') {
-        innerHtml = `<img src="${esc(mediaPreview.src)}" alt="" />`;
-      } else if (mediaPreview.hasVisual && mediaPreview.type === 'video') {
-        innerHtml = `<video src="${esc(mediaPreview.src)}" autoplay loop muted playsinline></video>`;
-      }
-
-      railTop.innerHTML = `
-        <button type="button" class="rail-avatar-btn" data-rail-expand title="توسيع الشريط الجانبي" aria-label="توسيع الشريط الجانبي">
-          ${innerHtml}
-        </button>
-      `;
+      railTop.innerHTML = `<button type="button" class="rail-solid-expand" data-rail-expand title="توسيع الشريط الجانبي" aria-label="توسيع الشريط الجانبي"></button>`;
 
       const expBtn = railTop.querySelector('[data-rail-expand]');
       if (expBtn) {

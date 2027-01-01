@@ -188,7 +188,7 @@
     });
 
     if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
-      navigator.serviceWorker.register('./sw.js?v=3.1.0').then((reg) => {
+      navigator.serviceWorker.register('./sw.js?v=3.2.0').then((reg) => {
         if (reg && reg.update) reg.update();
       }).catch(() => {});
     }

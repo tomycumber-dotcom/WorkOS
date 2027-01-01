@@ -1,7 +1,7 @@
 /**
- * WorkOS — Rolling 7-Day Hobonichi Grid View
- * Uniform 1:1 squares (24px), Mildliner stylus marker vs touch flat fill,
- * reliable mobile/tablet long-press + note-mode drawer triggers, Toast feedback when 0 modes exist.
+ * WorkOS — Rolling 7-Day Hand-Ruled Study Tracker Grid View
+ * Sharp desk-paper grid inspired by My Study Tracker with translucent
+ * crisp-edged data-plot fills inspired by Perceptions of Probability.
  */
 (function (global) {
   const DAYS_AR = ['أحد', 'إثنين', 'ثلاثاء', 'أربعاء', 'خميس', 'جمعة', 'سبت'];
@@ -66,7 +66,6 @@
       const date = el.dataset.date;
       const slotIndex = Number(el.dataset.slot);
 
-      // Note Mode: tapping a filled square opens its detail drawer immediately
       if (session.noteMode) {
         if (el.dataset.sqId) {
           sidePeek.openSquare(el.dataset.sqId);
@@ -91,7 +90,6 @@
         session.activeModeId = firstMode.id;
       }
 
-      // Only apply branch/item tag when painting inside the matching active activity
       const useBranch = session.activeActivityId === actId ? session.activeBranchId : null;
       const useItem = session.activeActivityId === actId ? session.activeItemId : null;
 
@@ -104,6 +102,16 @@
         itemId: useItem,
         inputType: info.inputType
       });
+    }
+
+    function renderCornerLegend(modes) {
+      if (!modes || modes.length === 0) {
+        return `<div class="corner-legend"><span style="color:var(--text-secondary);">النشاط</span></div>`;
+      }
+      const top = modes.slice(0, 3);
+      return `<div class="corner-legend">${top.map((m) =>
+        `<div class="corner-legend-item" style="color:${esc(m.color)};"><span class="corner-legend-dot" style="background:${esc(m.color)};"></span><span>${esc(m.name)}</span></div>`
+      ).join('')}</div>`;
     }
 
     function render() {
@@ -131,9 +139,9 @@
             </div>
           </div>
           <div class="paper-card empty-state">
-            <div style="color:var(--accent-sage);">${ico('grid', 'lg')}</div>
+            <div style="color:var(--accent-violet);">${ico('grid', 'lg')}</div>
             <h3>دفترك نظيف وجاهز</h3>
-            <div class="muted">أضف أول نشاط من الشريط الجانبي (علامة +) واختر نوع الجلسة بالأعلى لبدء التلوين.</div>
+            <div class="muted">أضف أول نشاط من الشريط الجانبي (زر «نشاط جديد») لبدء التخطيط والتلوين.</div>
           </div>
         `;
         bindNav();
@@ -161,12 +169,12 @@
 
         const cellsHtml = dateKeys.map((dk) => {
           const isToday = dk === todayKey;
-          const tdCls = isToday ? 'class="col-today"' : '';
+          const todayCls = isToday ? 'col-today' : '';
 
           if (act.trackType === 'binary') {
             const ck = act.id + '|' + dk;
             const done = Boolean(state.counters[ck] && state.counters[ck].done);
-            return `<td ${tdCls} style="text-align:center;">
+            return `<td class="${todayCls}" style="text-align:center;">
               <button type="button" class="binary-box ${done ? 'done' : ''}" data-bin-act="${esc(act.id)}" data-bin-date="${esc(dk)}" aria-label="إنجاز">
                 ${done ? ico('check', 'sm') : ''}
               </button>
@@ -176,7 +184,7 @@
           if (act.trackType === 'counter') {
             const ck = act.id + '|' + dk;
             const val = (state.counters[ck] && state.counters[ck].value) || 0;
-            return `<td ${tdCls}>
+            return `<td class="${todayCls}">
               <div class="counter-cell">
                 <button type="button" class="tree-mini-btn" data-cnt-act="${esc(act.id)}" data-cnt-date="${esc(dk)}" data-cnt-delta="1">+</button>
                 <span class="counter-val font-num">${val}</span>
@@ -185,11 +193,11 @@
             </td>`;
           }
 
-          // Time / Project uniform 1:1 Hobonichi squares with auto-expanding capacity
+          // Edge-to-edge ruled squares matrix inside day cell
           const daySquares = state.squares.filter((q) => q.activityId === act.id && q.date === dk);
           const bySlot = new Map(daySquares.map((q) => [q.slotIndex, q]));
           const maxSlot = daySquares.reduce((m, q) => Math.max(m, q.slotIndex), -1);
-          const baseCap = Math.max(1, Number(act.dailyCapacity) || 4);
+          const baseCap = Math.max(4, Number(act.dailyCapacity) || 8);
           const cols = 4;
           const totalSlots = maxSlot >= baseCap
             ? Math.ceil((maxSlot + 2) / cols) * cols
@@ -217,18 +225,22 @@
               ${styleAttr} ${titleAttr}></div>`;
           }
 
-          return `<td ${tdCls}><div class="sq-grid">${sqHtml}</div></td>`;
+          return `<td class="sq-cell ${todayCls}"><div class="sq-grid" style="--sq-cols:${cols};">${sqHtml}</div></td>`;
         }).join('');
+
+        const metaText = (act.trackType === 'time' || act.trackType === 'project')
+          ? `<span dir="ltr">${esc(act.unitMin)}</span> د / مربع`
+          : (act.trackType === 'binary' ? 'إنجاز يومي' : 'عدّاد');
 
         return `
           <tr class="hobo-row ${isDimRow ? 'is-dimmed' : ''}">
             <td class="hobo-act-cell">
               <button type="button" class="hobo-act-btn ${isSpotAct ? 'active-spot' : ''}" data-row-spot="${esc(act.id)}">
-                <span class="hobo-act-swatch" style="background:${esc(act.color || '#4A6B56')}"></span>
+                <span class="hobo-act-swatch" style="background:${esc(act.color || '#9B4DFF')}"></span>
                 <span>${esc(act.name)}</span>
               </button>
               <div class="act-meta-line">
-                <span class="font-num">${act.trackType === 'time' || act.trackType === 'project' ? esc(act.unitMin + 'د / مربع') : (act.trackType === 'binary' ? 'يومي' : 'عدّاد')}</span>
+                <span class="font-num">${metaText}</span>
                 <button type="button" class="tree-mini-btn" data-week-note="${esc(act.id)}" title="ملاحظة الأسبوع">${ico('note', 'sm')}${hasWeekNote ? '·' : ''}</button>
               </div>
             </td>
@@ -255,7 +267,7 @@
           <table class="hobo-table ${spotActive ? 'spotlight-active' : ''} ${noteMode ? 'note-mode' : ''}">
             <thead>
               <tr>
-                <th class="col-activity">النشاط</th>
+                <th class="col-activity">${renderCornerLegend(state.modes)}</th>
                 ${headerDays}
                 <th class="col-summary">الإجمالي</th>
               </tr>
@@ -329,7 +341,6 @@
         });
       });
 
-      // Square pointer painting (pen = Mildliner marker, touch/mouse = flat) + reliable long-press note trigger
       container.querySelectorAll('.sq').forEach((sq) => {
         sq.addEventListener('pointerdown', (e) => {
           if (e.button === 2) return;
