@@ -1,4 +1,4 @@
-const CACHE_NAME = 'workos-v3.2.0-ruled-paper';
+const CACHE_NAME = 'workos-v3.2.1-spring-fix';
 const CORE_ASSETS = [
   './index.html',
   './manifest.json',
