@@ -1,6 +1,6 @@
 /**
- * WorkOS v2.0 — Pointer Input Engine (Stylus Marker vs Finger/Mouse Flat Fill)
- * Pure helper with zero UI coupling.
+ * WorkOS — Pointer Input Engine (Stylus Mildliner Marker vs Finger/Mouse Flat Fill)
+ * Pure helper with zero UI coupling. Supports optional simulated-pen check if ever needed.
  */
 (function (global) {
   function classifyPointer(event) {
