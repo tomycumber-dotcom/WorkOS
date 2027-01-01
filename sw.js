@@ -1,4 +1,4 @@
-const CACHE_NAME = 'workos-v3.0.0-warm-paper';
+const CACHE_NAME = 'workos-v3.1.0-floating-violet';
 const CORE_ASSETS = [
   './index.html',
   './manifest.json',
