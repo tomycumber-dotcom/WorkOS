@@ -1,23 +1,23 @@
 /**
- * WorkOS v2.0 — Complete Application Orchestrator (Phases 1–5)
+ * WorkOS v3.0 — Application Orchestrator (Warm Paper & Sage Edition)
  */
 (function (global) {
   function showFatalNotice(missingList, errText) {
     const host = document.getElementById('mainContent') || document.body;
     const listHtml = missingList.length
-      ? '<ul style="margin:8px 0; padding-right:18px; line-height:1.8;">' + missingList.map((m) => '<li><code>' + m + '</code></li>').join('') + '</ul>'
+      ? '<ul style="margin:8px 0; padding-inline-start:18px; line-height:1.8;">' + missingList.map((m) => '<li><code>' + m + '</code></li>').join('') + '</ul>'
       : '';
     const errHtml = errText ? '<pre style="white-space:pre-wrap; font-size:12px; opacity:0.85;">' + errText + '</pre>' : '';
     host.innerHTML =
-      '<div class="paper-card" style="max-width:620px; margin:20px auto; border-color:#D97706;">' +
+      '<div class="paper-card" style="max-width:620px; margin:20px auto; border-color:var(--accent-terracotta);">' +
       '<h2 class="card-title">تعذّر تشغيل أحد الملفات المطلوبة</h2>' +
-      '<p class="muted card-subtitle">تأكد من رفع الملفات التالية في مساراتها الصحيحة داخل GitHub ثم أعد تحميل الصفحة:</p>' +
+      '<p class="card-subtitle">تأكد من رفع الملفات التالية في مساراتها الصحيحة داخل GitHub ثم أعد تحميل الصفحة:</p>' +
       listHtml + errHtml +
       '</div>';
   }
 
   const REQUIRED = [
-    ['WorkOSIcons', 'js/core/icons-pixel.js'],
+    ['WorkOSIcons', 'js/core/icons-vector.js'],
     ['WorkOSFonts', 'js/core/font-library.js'],
     ['WorkOSSchema', 'js/core/schema.js'],
     ['WorkOSStore', 'js/storage/store.js'],
@@ -56,6 +56,7 @@
     const themeBtn = document.getElementById('themeToggle');
     const settingsBtn = document.getElementById('settingsBtn');
     const sidebarBtn = document.getElementById('toggleSidebar');
+    const themeMeta = document.querySelector('meta[name="theme-color"]');
 
     const sidePeek = global.WorkOSSidePeek.createSidePeek(sidePeekEl, store);
     const sidebar = global.WorkOSSidebar.createSidebar(sidebarBody, store, sidePeek);
@@ -72,12 +73,15 @@
 
     function applyTheme(t) {
       document.documentElement.setAttribute('data-theme', t);
-      themeBtn.innerHTML = icon(t === 'dark' ? 'sun' : 'moon');
+      themeBtn.innerHTML = icon(t === 'dark' ? 'sun' : 'moon', 'sm');
+      if (themeMeta) {
+        themeMeta.setAttribute('content', t === 'dark' ? '#161715' : '#F2F1EC');
+      }
     }
 
     function initChrome() {
-      sidebarBtn.innerHTML = icon('sidebar');
-      settingsBtn.innerHTML = icon('settings');
+      sidebarBtn.innerHTML = icon('sidebar', 'sm');
+      settingsBtn.innerHTML = icon('settings', 'sm');
 
       const tabMeta = {
         grid: { label: 'الجدول', icon: 'grid' },
@@ -89,7 +93,7 @@
       document.querySelectorAll('.nav-tab').forEach((btn) => {
         const meta = tabMeta[btn.dataset.tab];
         if (!meta) return;
-        btn.innerHTML = icon(meta.icon, 'sm') + '<span>' + meta.label + '</span>';
+        btn.innerHTML = icon(meta.icon, 'sm') + '<span class="tab-label">' + meta.label + '</span>';
         btn.addEventListener('click', () => switchTab(btn.dataset.tab));
       });
 
@@ -184,7 +188,7 @@
     });
 
     if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
-      navigator.serviceWorker.register('./sw.js?v=2.0.5').then((reg) => {
+      navigator.serviceWorker.register('./sw.js?v=3.0.0').then((reg) => {
         if (reg && reg.update) reg.update();
       }).catch(() => {});
     }
