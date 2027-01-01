@@ -1,4 +1,4 @@
-/* WorkOS — Core Shell, Dual-State Collapsible Sidebar & Side-Peek Layout */
+/* WorkOS — Floating Dual-Card Collapsible Sidebar & Workspace Shell */
 html,
 body {
   margin: 0;
@@ -10,7 +10,7 @@ body {
 }
 
 .app-shell {
-  --sidebar-w: 272px;
+  --sidebar-w: 276px;
   display: grid;
   grid-template-columns: var(--sidebar-w) minmax(0, 1fr);
   height: 100dvh;
@@ -21,99 +21,269 @@ body {
   transition: grid-template-columns var(--motion-slow);
 }
 
-/* Collapsed Desktop Icon Rail (inspired by #6, #9, #13, #43, #70) */
+/* Collapsed Desktop Floating Icon Rail */
 .app-shell.sidebar-collapsed {
-  --sidebar-w: 64px;
+  --sidebar-w: 84px;
 }
 
-/* Sidebar Shell */
+/* Transparent Outer Sidebar Column holding two detached floating cards */
 .sidebar {
-  background: var(--bg-sidebar);
-  border-inline-end: 1px solid var(--border-subtle);
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-  overflow: hidden;
-  position: relative;
-  transition: background-color var(--motion-normal), border-color var(--motion-normal);
-}
-
-.sidebar-scroll {
-  flex: 1;
-  overflow-y: auto;
-  overflow-x: hidden;
-  padding: 14px 12px 20px;
+  background: transparent;
+  border: none;
+  padding: 14px;
   display: flex;
   flex-direction: column;
   gap: 14px;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  position: relative;
+  z-index: 2;
 }
 
-/* Rail Mode Visibility */
-.sidebar-rail {
+/* Host container filled by sidebar.js */
+.sidebar-scroll {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  overflow: visible;
+  padding: 0;
+}
+
+/* Detached Top Floating Card (Artistic Today Panel) */
+.sidebar-top-card {
+  background: var(--bg-sidebar);
+  border: 1px solid var(--sidebar-card-border);
+  border-radius: 22px;
+  box-shadow: var(--shadow-float-panel);
+  overflow: hidden;
+  flex-shrink: 0;
+  transition:
+    background-color var(--motion-normal),
+    border-color var(--motion-normal),
+    box-shadow var(--motion-normal),
+    border-radius var(--motion-slow);
+}
+
+/* Detached Bottom Floating Tall Card (Activities Tree + Violet CTA) */
+.sidebar-main-card {
+  flex: 1;
+  min-height: 0;
+  background: var(--bg-sidebar);
+  border: 1px solid var(--sidebar-card-border);
+  border-radius: 22px;
+  box-shadow: var(--shadow-float-panel);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  transition:
+    background-color var(--motion-normal),
+    border-color var(--motion-normal),
+    box-shadow var(--motion-normal);
+}
+
+.sidebar-main-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 16px 12px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+/* Bottom Violet CTA Pill inside the tall floating card (mirrors Support button) */
+.sidebar-cta-wrap {
+  padding: 10px 14px 14px;
+  flex-shrink: 0;
+}
+
+.sidebar-cta-btn {
+  width: 100%;
+  height: 42px;
+  border: none;
+  border-radius: 13px;
+  background: var(--accent-violet);
+  color: #FFFFFF;
+  font-family: var(--font-ui);
+  font-size: 0.88rem;
+  font-weight: var(--fw-semibold);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  cursor: pointer;
+  box-shadow: 0 6px 18px color-mix(in srgb, var(--accent-violet) 30%, transparent);
+  transition:
+    background-color var(--motion-fast),
+    transform var(--motion-fast),
+    box-shadow var(--motion-fast);
+}
+
+.sidebar-cta-btn:hover {
+  background: var(--accent-violet-hover);
+  transform: translateY(-1px);
+  box-shadow: 0 8px 22px color-mix(in srgb, var(--accent-violet) 38%, transparent);
+}
+
+.sidebar-cta-btn:active {
+  transform: scale(0.98);
+}
+
+/* Rail Mode Containers (shown only when collapsed) */
+.sidebar-rail-top,
+.sidebar-rail-main {
   display: none;
   flex-direction: column;
   align-items: center;
-  gap: 10px;
-  padding: 14px 8px;
-  height: 100%;
-  overflow-y: auto;
 }
 
-.app-shell.sidebar-collapsed .sidebar-scroll {
+.app-shell.sidebar-collapsed .sidebar-top-expanded,
+.app-shell.sidebar-collapsed .sidebar-main-scroll,
+.app-shell.sidebar-collapsed .sidebar-cta-wrap {
   display: none;
 }
 
-.app-shell.sidebar-collapsed .sidebar-rail {
+.app-shell.sidebar-collapsed .sidebar-top-card {
+  border-radius: 20px;
+}
+
+.app-shell.sidebar-collapsed .sidebar-rail-top {
   display: flex;
+  padding: 8px;
+  justify-content: center;
+}
+
+.app-shell.sidebar-collapsed .sidebar-rail-main {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  padding: 12px 0 12px;
+  gap: 8px;
+}
+
+.rail-avatar-btn {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 2px solid color-mix(in srgb, var(--accent-violet) 35%, transparent);
+  background: var(--accent-violet-soft);
+  color: var(--accent-violet);
+  padding: 0;
+  overflow: hidden;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: transform var(--motion-fast), border-color var(--motion-fast);
+}
+
+.rail-avatar-btn:hover {
+  transform: scale(1.06);
+  border-color: var(--accent-violet);
+}
+
+.rail-avatar-btn img,
+.rail-avatar-btn video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.rail-items-scroll {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  overflow-y: auto;
+  overflow-x: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 0;
 }
 
 .rail-dot-btn {
   width: 40px;
   height: 40px;
-  border-radius: var(--radius-md);
-  border: 1px solid transparent;
+  border-radius: 12px;
+  border: none;
   background: transparent;
-  color: var(--text-primary);
+  color: var(--text-secondary);
   display: inline-flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
   position: relative;
-  font-family: var(--font-ui);
-  font-size: 0.8rem;
-  font-weight: var(--fw-semibold);
+  flex-shrink: 0;
   transition:
     background-color var(--motion-fast),
-    border-color var(--motion-fast),
+    color var(--motion-fast),
     transform var(--motion-fast);
 }
 
 .rail-dot-btn:hover {
   background: var(--bg-hover);
-  transform: scale(1.04);
+  color: var(--text-primary);
 }
 
 .rail-dot-btn.active {
-  background: var(--bg-surface);
-  border-color: var(--border-strong);
-  box-shadow: var(--shadow-card);
+  background: var(--accent-violet-soft);
+  color: var(--accent-violet);
+}
+
+/* Outer Vertical Violet Accent Bar on Active Rail Item */
+.rail-dot-btn.active::before {
+  content: "";
+  position: absolute;
+  inset-inline-start: -8px;
+  top: 7px;
+  bottom: 7px;
+  width: 3.5px;
+  border-radius: 999px;
+  background: var(--accent-violet);
 }
 
 .rail-color-swatch {
-  width: 14px;
-  height: 14px;
+  width: 13px;
+  height: 13px;
   border-radius: 4px;
   display: block;
 }
 
-/* Hierarchical Tree Styling */
+.rail-cta-btn {
+  width: 40px;
+  height: 40px;
+  border: none;
+  border-radius: 12px;
+  background: var(--accent-violet);
+  color: #FFFFFF;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  box-shadow: 0 6px 16px color-mix(in srgb, var(--accent-violet) 34%, transparent);
+  transition: background-color var(--motion-fast), transform var(--motion-fast);
+}
+
+.rail-cta-btn:hover {
+  background: var(--accent-violet-hover);
+  transform: scale(1.05);
+}
+
+/* Hierarchical Tree Styling inside Floating Main Card */
 .tree-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 6px;
-  padding: 2px 4px;
-  margin-bottom: 4px;
+  padding: 2px 6px 6px;
 }
 
 .tree-header-actions {
@@ -125,8 +295,8 @@ body {
 .tree-domain-group {
   display: flex;
   flex-direction: column;
-  gap: 2px;
-  margin-bottom: 8px;
+  gap: 3px;
+  margin-bottom: 10px;
 }
 
 .tree-domain-head {
@@ -134,12 +304,12 @@ body {
   align-items: center;
   justify-content: space-between;
   gap: 6px;
-  padding: 5px 6px 3px;
+  padding: 4px 8px 2px;
   border-radius: var(--radius-sm);
   color: var(--text-muted);
-  font-size: 0.7rem;
+  font-size: 0.72rem;
   font-weight: var(--fw-semibold);
-  letter-spacing: 0.02em;
+  letter-spacing: 0.01em;
 }
 
 .tree-domain-head:hover .tree-row-actions {
@@ -149,39 +319,50 @@ body {
 .tree-list {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 3px;
 }
 
 .tree-activity {
   display: flex;
   flex-direction: column;
-  gap: 1px;
+  gap: 2px;
 }
 
 .tree-row {
   display: flex;
   align-items: center;
-  gap: 6px;
-  min-height: 32px;
-  padding: 3px 6px;
-  border-radius: var(--radius-sm);
-  border: 1px solid transparent;
-  color: var(--text-primary);
+  gap: 8px;
+  min-height: 38px;
+  padding: 4px 10px;
+  border-radius: 11px;
+  border: none;
+  color: var(--text-secondary);
   transition:
     background-color var(--motion-fast),
-    border-color var(--motion-fast),
     color var(--motion-fast);
   position: relative;
 }
 
 .tree-row:hover {
   background: var(--bg-hover);
+  color: var(--text-primary);
 }
 
+/* Active Row — Soft Lavender/Plum Fill + Outer Violet Stripe */
 .tree-row.active-spot {
-  background: var(--bg-surface);
-  border-color: color-mix(in srgb, var(--accent-sage) 32%, transparent);
-  box-shadow: var(--shadow-card);
+  background: var(--accent-violet-soft);
+  color: var(--text-primary);
+}
+
+.tree-row.active-spot::before {
+  content: "";
+  position: absolute;
+  inset-inline-start: -12px;
+  top: 7px;
+  bottom: 7px;
+  width: 3.5px;
+  border-radius: 999px;
+  background: var(--accent-violet);
 }
 
 .tree-row.is-done .tree-row-label {
@@ -200,7 +381,7 @@ body {
 .tree-row-label {
   flex: 1;
   min-width: 0;
-  font-size: var(--fs-table);
+  font-size: 0.87rem;
   font-weight: var(--fw-medium);
   white-space: nowrap;
   overflow: hidden;
@@ -213,22 +394,27 @@ body {
 .tree-sub-label {
   font-weight: var(--fw-regular);
   color: var(--text-secondary);
+  font-size: 0.82rem;
 }
 
 .tree-row.active-spot .tree-row-label {
-  color: var(--accent-sage);
+  color: var(--text-primary);
   font-weight: var(--fw-semibold);
+}
+
+.tree-row.active-spot .tree-mini-btn {
+  color: var(--accent-violet);
 }
 
 .tree-mini-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 22px;
-  height: 22px;
+  width: 24px;
+  height: 24px;
   padding: 0;
   border: none;
-  border-radius: 6px;
+  border-radius: 8px;
   background: transparent;
   color: var(--text-muted);
   cursor: pointer;
@@ -268,9 +454,9 @@ body {
 
 /* Hairline Indented Guide Lines */
 .tree-branches {
-  margin-inline-start: 14px;
+  margin-inline-start: 16px;
   padding-inline-start: 10px;
-  border-inline-start: 1px solid var(--border-strong);
+  border-inline-start: 1px solid var(--border-subtle);
   display: flex;
   flex-direction: column;
   gap: 2px;
@@ -291,11 +477,11 @@ body {
 .tree-add-ghost {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  padding: 4px 6px;
+  gap: 6px;
+  padding: 5px 8px;
   margin-top: 2px;
   border: none;
-  border-radius: var(--radius-sm);
+  border-radius: 9px;
   background: transparent;
   color: var(--text-muted);
   font-family: var(--font-ui);
@@ -318,10 +504,9 @@ body {
   gap: 8px;
   padding: 10px;
   margin: 4px 0 8px;
-  background: var(--bg-surface);
+  background: var(--bg-elevated);
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-md);
-  box-shadow: var(--shadow-card);
   animation: wosPopIn var(--motion-fast);
 }
 
@@ -334,7 +519,7 @@ body {
 .inline-color-swatches {
   display: flex;
   align-items: center;
-  gap: 5px;
+  gap: 6px;
   flex-wrap: wrap;
 }
 
@@ -367,12 +552,12 @@ body {
 }
 
 .topbar {
-  height: 60px;
+  height: 62px;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: 0 22px;
+  padding: 0 22px 0 22px;
   border-bottom: 1px solid var(--border-subtle);
   flex-shrink: 0;
   background: var(--bg-canvas);
@@ -480,7 +665,7 @@ html[dir="ltr"] .side-peek {
   resize: vertical;
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-sm);
-  background: var(--bg-canvas);
+  background: var(--bg-elevated);
   color: var(--text-primary);
   font-family: var(--font-ui);
   font-size: var(--fs-body);
@@ -496,7 +681,7 @@ html[dir="ltr"] .side-peek {
   box-shadow: var(--focus-ring);
 }
 
-/* Mobile Drawer Behavior */
+/* Mobile Floating Drawer Behavior */
 @media (max-width: 860px) {
   .app-shell,
   .app-shell.sidebar-collapsed {
@@ -510,7 +695,7 @@ html[dir="ltr"] .side-peek {
     bottom: 0;
     width: min(300px, 86vw);
     z-index: 60;
-    box-shadow: var(--shadow-popover);
+    padding: 12px;
     transform: translateX(0);
     transition: transform var(--motion-slow), opacity var(--motion-fast);
   }
@@ -525,11 +710,14 @@ html[dir="ltr"] .side-peek {
     transform: translateX(-100%);
   }
 
-  .app-shell.sidebar-collapsed .sidebar-rail {
+  .app-shell.sidebar-collapsed .sidebar-rail-top,
+  .app-shell.sidebar-collapsed .sidebar-rail-main {
     display: none;
   }
 
-  .app-shell.sidebar-collapsed .sidebar-scroll {
+  .app-shell.sidebar-collapsed .sidebar-top-expanded,
+  .app-shell.sidebar-collapsed .sidebar-main-scroll,
+  .app-shell.sidebar-collapsed .sidebar-cta-wrap {
     display: flex;
   }
 
