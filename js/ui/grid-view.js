@@ -1,7 +1,7 @@
 /**
- * WorkOS v2.0 — Rolling 7-Day Hobonichi Grid View
- * Uniform 1:1 squares, drag-to-paint with pen-marker vs touch-flat differentiation,
- * hierarchical Spotlight highlighting, and quiet side summary column.
+ * WorkOS — Rolling 7-Day Hobonichi Grid View
+ * Uniform 1:1 squares (24px), Mildliner stylus marker vs touch flat fill,
+ * reliable mobile/tablet long-press + note-mode drawer triggers, Toast feedback when 0 modes exist.
  */
 (function (global) {
   const DAYS_AR = ['أحد', 'إثنين', 'ثلاثاء', 'أربعاء', 'خميس', 'جمعة', 'سبت'];
@@ -14,15 +14,50 @@
       .replace(/"/g, '&quot;');
   }
 
+  function showToast(msg) {
+    if (typeof document === 'undefined') return;
+    let wrap = document.querySelector('.wos-toast-container');
+    if (!wrap) {
+      wrap = document.createElement('div');
+      wrap.className = 'wos-toast-container';
+      document.body.appendChild(wrap);
+    }
+    const el = document.createElement('div');
+    el.className = 'wos-toast';
+    el.textContent = msg;
+    wrap.appendChild(el);
+    setTimeout(() => {
+      el.style.opacity = '0';
+      el.style.transition = 'opacity 180ms ease';
+      setTimeout(() => el.remove(), 200);
+    }, 2600);
+  }
+
   function createGridView(container, store, sidePeek) {
     const Schema = global.WorkOSSchema;
     const Analytics = global.WorkOSAnalytics;
     const Pointer = global.WorkOSPointer;
-    const icon = global.WorkOSIcons.icon;
+    const icon = () => global.WorkOSIcons.icon;
     const stroke = Pointer.createStrokeTracker();
 
-    document.addEventListener('pointerup', () => stroke.end());
-    document.addEventListener('pointercancel', () => stroke.end());
+    let longPressTimer = null;
+    let longPressFired = false;
+
+    function clearLongPress() {
+      if (longPressTimer) {
+        clearTimeout(longPressTimer);
+        longPressTimer = null;
+      }
+    }
+
+    document.addEventListener('pointerup', () => {
+      clearLongPress();
+      stroke.end();
+    });
+    document.addEventListener('pointercancel', () => {
+      clearLongPress();
+      stroke.end();
+    });
 
     function paintSquare(el, event) {
       const state = store.getState();
@@ -30,6 +65,16 @@
       const actId = el.dataset.actId;
       const date = el.dataset.date;
       const slotIndex = Number(el.dataset.slot);
+
+      // Note Mode: tapping a filled square opens its detail drawer immediately
+      if (session.noteMode) {
+        if (el.dataset.sqId) {
+          sidePeek.openSquare(el.dataset.sqId);
+        } else {
+          showToast('لوّن المربع أولاً لإضافة ملاحظة له');
+        }
+        return;
+      }
 
       const info = Pointer.classifyPointer(event);
       if (session.eraser) {
@@ -39,7 +84,10 @@
 
       if (!session.activeModeId) {
         const firstMode = Schema.getModesForActivity(state, state.activities.find((a) => a.id === actId))[0];
-        if (!firstMode) return;
+        if (!firstMode) {
+          showToast('أضف نوع جلسة أولاً أو فعّل القالب السريع بالأعلى لبدء التلوين');
+          return;
+        }
         session.activeModeId = firstMode.id;
       }
 
@@ -59,14 +107,16 @@
     }
 
     function render() {
+      const ico = icon();
       const state = store.getState();
       const session = store.getSession();
       const todayKey = Schema.toDateKey(new Date());
       const dateKeys = Schema.getRollingWindow(session.windowEndKey || todayKey, state.settings.windowDays || 7);
       const activities = state.activities.filter((a) => !a.archived);
       const modeMap = new Map(state.modes.map((m) => [m.id, m]));
-      const spot = session.spotlight;
-      const spotActive = spot && spot.type !== 'none' && Boolean(spot.id);
+      const spot = session.spotlight || { type: 'none', id: null };
+      const spotActive = spot.type !== 'none' && Boolean(spot.id);
+      const noteMode = Boolean(session.noteMode);
 
       const rangeLabel = dateKeys[0] + '  ←  ' + dateKeys[dateKeys.length - 1];
 
@@ -74,15 +124,16 @@
         container.innerHTML = `
           <div class="grid-toolbar">
             <div class="window-nav">
-              <button type="button" class="icon-btn" data-nav="prev" aria-label="الأسبوع السابق">${icon('next', 'sm')}</button>
-              <button type="button" class="btn" data-nav="today">اليوم</button>
-              <button type="button" class="icon-btn" data-nav="next" aria-label="الأسبوع التالي">${icon('prev', 'sm')}</button>
-              <span class="window-range-label tabular-nums">${esc(rangeLabel)}</span>
+              <button type="button" class="icon-btn" data-nav="prev" aria-label="الأسبوع السابق">${ico('next', 'sm')}</button>
+              <button type="button" class="btn btn-sm btn-pill" data-nav="today">اليوم</button>
+              <button type="button" class="icon-btn" data-nav="next" aria-label="الأسبوع التالي">${ico('prev', 'sm')}</button>
+              <span class="window-range-label font-num">${esc(rangeLabel)}</span>
             </div>
           </div>
           <div class="paper-card empty-state">
-            <div class="font-heading" style="font-size:1.25rem;">دفترك نظيف وجاهز</div>
-            <div class="muted">أضف أول نشاط من الشريط الجانبي (علامة +) وأنشئ أول نوع جلسة بالأعلى لبدء التلوين.</div>
+            <div style="color:var(--accent-sage);">${ico('grid', 'lg')}</div>
+            <h3>دفترك نظيف وجاهز</h3>
+            <div class="muted">أضف أول نشاط من الشريط الجانبي (علامة +) واختر نوع الجلسة بالأعلى لبدء التلوين.</div>
           </div>
         `;
         bindNav();
@@ -94,10 +145,10 @@
         const dayName = DAYS_AR[d.getDay()];
         const isToday = dk === todayKey;
         const hasNote = Boolean(state.notes.day[dk]);
-        return `<th>
+        return `<th class="${isToday ? 'col-today' : ''}">
           <button type="button" class="hobo-day-head ${isToday ? 'is-today' : ''}" data-day-note="${esc(dk)}" title="ملاحظة اليوم">
             <span>${esc(dayName)}</span>
-            <span class="hobo-day-num tabular-nums">${d.getDate()}${hasNote ? ' ·' : ''}</span>
+            <span class="hobo-day-num font-num">${d.getDate()}${isToday ? '<span class="today-dot"></span>' : ''}${hasNote ? '·' : ''}</span>
           </button>
         </th>`;
       }).join('');
@@ -109,12 +160,15 @@
         const hasWeekNote = Boolean(state.notes.activityWeek[act.id + '|' + dateKeys[dateKeys.length - 1]]);
 
         const cellsHtml = dateKeys.map((dk) => {
+          const isToday = dk === todayKey;
+          const tdCls = isToday ? 'class="col-today"' : '';
+
           if (act.trackType === 'binary') {
             const ck = act.id + '|' + dk;
             const done = Boolean(state.counters[ck] && state.counters[ck].done);
-            return `<td style="vertical-align:middle; text-align:center;">
+            return `<td ${tdCls} style="text-align:center;">
               <button type="button" class="binary-box ${done ? 'done' : ''}" data-bin-act="${esc(act.id)}" data-bin-date="${esc(dk)}" aria-label="إنجاز">
-                ${done ? icon('check', 'sm') : ''}
+                ${done ? ico('check', 'sm') : ''}
               </button>
             </td>`;
           }
@@ -122,16 +176,16 @@
           if (act.trackType === 'counter') {
             const ck = act.id + '|' + dk;
             const val = (state.counters[ck] && state.counters[ck].value) || 0;
-            return `<td style="vertical-align:middle;">
+            return `<td ${tdCls}>
               <div class="counter-cell">
                 <button type="button" class="tree-mini-btn" data-cnt-act="${esc(act.id)}" data-cnt-date="${esc(dk)}" data-cnt-delta="1">+</button>
-                <span class="counter-val tabular-nums">${val}</span>
+                <span class="counter-val font-num">${val}</span>
                 <button type="button" class="tree-mini-btn" data-cnt-act="${esc(act.id)}" data-cnt-date="${esc(dk)}" data-cnt-delta="-1">−</button>
               </div>
             </td>`;
           }
 
-          // Time / Project uniform 1:1 Hobonichi squares with hybrid auto-expanding capacity
+          // Time / Project uniform 1:1 Hobonichi squares with auto-expanding capacity
           const daySquares = state.squares.filter((q) => q.activityId === act.id && q.date === dk);
           const bySlot = new Map(daySquares.map((q) => [q.slotIndex, q]));
           const maxSlot = daySquares.reduce((m, q) => Math.max(m, q.slotIndex), -1);
@@ -150,7 +204,8 @@
             const markerCls = (q && q.inputType === 'pen') ? 'is-marker' : '';
             const noteCls = (q && q.note) ? 'has-note' : '';
             const matchCls = (q && spotActive && Analytics.matchesSpotlight(q, spot)) ? 'spot-match' : '';
-            const bgStyle = (q && mode) ? `style="background:${esc(mode.color)}"` : '';
+            const sqInk = (q && mode) ? esc(mode.color) : '';
+            const styleAttr = sqInk ? `style="--sq-ink:${sqInk};"` : '';
             const titleAttr = q ? `title="${esc((mode ? mode.name : '') + (q.note ? ' — ' + q.note : ''))}"` : '';
 
             sqHtml += `<div class="sq ${filledCls} ${markerCls} ${noteCls} ${isExtra ? 'is-extra' : ''} ${matchCls}"
@@ -159,27 +214,27 @@
               data-act-id="${esc(act.id)}"
               data-date="${esc(dk)}"
               data-slot="${i}"
-              ${bgStyle} ${titleAttr}></div>`;
+              ${styleAttr} ${titleAttr}></div>`;
           }
 
-          return `<td><div class="sq-grid">${sqHtml}</div></td>`;
+          return `<td ${tdCls}><div class="sq-grid">${sqHtml}</div></td>`;
         }).join('');
 
         return `
           <tr class="hobo-row ${isDimRow ? 'is-dimmed' : ''}">
             <td class="hobo-act-cell">
               <button type="button" class="hobo-act-btn ${isSpotAct ? 'active-spot' : ''}" data-row-spot="${esc(act.id)}">
-                <span class="act-color-bar" style="background:${esc(act.color || '#2F6FEB')}"></span>
+                <span class="hobo-act-swatch" style="background:${esc(act.color || '#4A6B56')}"></span>
                 <span>${esc(act.name)}</span>
               </button>
               <div class="act-meta-line">
-                <span class="tabular-nums">${act.trackType === 'time' || act.trackType === 'project' ? esc(act.unitMin + 'د / مربع') : (act.trackType === 'binary' ? 'يومي' : 'عدّاد')}</span>
-                <button type="button" class="tree-mini-btn" data-week-note="${esc(act.id)}" title="ملاحظة الأسبوع">${icon('note', 'sm')}${hasWeekNote ? '·' : ''}</button>
+                <span class="font-num">${act.trackType === 'time' || act.trackType === 'project' ? esc(act.unitMin + 'د / مربع') : (act.trackType === 'binary' ? 'يومي' : 'عدّاد')}</span>
+                <button type="button" class="tree-mini-btn" data-week-note="${esc(act.id)}" title="ملاحظة الأسبوع">${ico('note', 'sm')}${hasWeekNote ? '·' : ''}</button>
               </div>
             </td>
             ${cellsHtml}
             <td class="hobo-summary-cell">
-              <div class="summary-total tabular-nums">${act.trackType === 'time' || act.trackType === 'project' ? esc(Analytics.formatMinutes(winMin)) : '—'}</div>
+              <div class="summary-total font-num">${act.trackType === 'time' || act.trackType === 'project' ? esc(Analytics.formatMinutes(winMin)) : '—'}</div>
             </td>
           </tr>
         `;
@@ -188,16 +243,16 @@
       container.innerHTML = `
         <div class="grid-toolbar">
           <div class="window-nav">
-            <button type="button" class="icon-btn" data-nav="prev" title="7 أيام للخلف" aria-label="السابق">${icon('next', 'sm')}</button>
-            <button type="button" class="btn" data-nav="today">اليوم</button>
-            <button type="button" class="icon-btn" data-nav="next" title="7 أيام للأمام" aria-label="التالي">${icon('prev', 'sm')}</button>
-            <span class="window-range-label tabular-nums">${esc(rangeLabel)}</span>
+            <button type="button" class="icon-btn" data-nav="prev" title="7 أيام للخلف" aria-label="السابق">${ico('next', 'sm')}</button>
+            <button type="button" class="btn btn-sm btn-pill" data-nav="today">اليوم</button>
+            <button type="button" class="icon-btn" data-nav="next" title="7 أيام للأمام" aria-label="التالي">${ico('prev', 'sm')}</button>
+            <span class="window-range-label font-num">${esc(rangeLabel)}</span>
           </div>
-          <div class="muted">اضغط/اسحب للتلوين · كليك يمين لفتح ملاحظة المربع</div>
+          <div class="grid-hint">${noteMode ? 'وضع الملاحظات: اضغط على أي مربع ملوّن' : 'اضغط/اسحب للتلوين · مطوّلاً أو زر «ملاحظة» للتفاصيل'}</div>
         </div>
 
         <div class="grid-card">
-          <table class="hobo-table ${spotActive ? 'spotlight-active' : ''}">
+          <table class="hobo-table ${spotActive ? 'spotlight-active' : ''} ${noteMode ? 'note-mode' : ''}">
             <thead>
               <tr>
                 <th class="col-activity">النشاط</th>
@@ -274,31 +329,49 @@
         });
       });
 
-      // Square pointer painting (pen = marker, touch/mouse = flat)
+      // Square pointer painting (pen = Mildliner marker, touch/mouse = flat) + reliable long-press note trigger
       container.querySelectorAll('.sq').forEach((sq) => {
         sq.addEventListener('pointerdown', (e) => {
           if (e.button === 2) return;
           e.preventDefault();
+          longPressFired = false;
+          clearLongPress();
+
+          if (store.getSession().noteMode) {
+            paintSquare(sq, e);
+            return;
+          }
+
+          if (sq.dataset.sqId) {
+            longPressTimer = setTimeout(() => {
+              longPressFired = true;
+              stroke.end();
+              sidePeek.openSquare(sq.dataset.sqId);
+            }, 430);
+          }
+
           const key = sq.dataset.actId + '|' + sq.dataset.date + '|' + sq.dataset.slot;
           stroke.begin(e);
-          if (stroke.shouldPaint(key)) paintSquare(sq, e);
+          if (stroke.shouldPaint(key) && !longPressFired) paintSquare(sq, e);
         });
 
         sq.addEventListener('pointerenter', (e) => {
           if (!stroke.isActive()) return;
+          clearLongPress();
           const key = sq.dataset.actId + '|' + sq.dataset.date + '|' + sq.dataset.slot;
           if (stroke.shouldPaint(key)) paintSquare(sq, e);
         });
 
         sq.addEventListener('contextmenu', (e) => {
           e.preventDefault();
+          clearLongPress();
           if (sq.dataset.sqId) sidePeek.openSquare(sq.dataset.sqId);
         });
       });
     }
 
-    return { render };
+    return { render, showToast };
   }
 
-  global.WorkOSGridView = { createGridView };
+  global.WorkOSGridView = { createGridView, showToast };
 })(typeof window !== 'undefined' ? window : globalThis);
