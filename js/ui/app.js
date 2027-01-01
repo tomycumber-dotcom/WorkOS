@@ -97,8 +97,12 @@
         btn.addEventListener('click', () => switchTab(btn.dataset.tab));
       });
 
-      sidebarBtn.addEventListener('click', () => {
-        shell.classList.toggle('sidebar-collapsed');
+      sidebarBtn.setAttribute('aria-expanded', shell.classList.contains('sidebar-collapsed') ? 'false' : 'true');
+      sidebarBtn.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        const isCollapsed = shell.classList.toggle('sidebar-collapsed');
+        sidebarBtn.setAttribute('aria-expanded', isCollapsed ? 'false' : 'true');
       });
 
       themeBtn.addEventListener('click', () => {
@@ -188,7 +192,7 @@
     });
 
     if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
-      navigator.serviceWorker.register('./sw.js?v=3.2.0').then((reg) => {
+      navigator.serviceWorker.register('./sw.js?v=3.2.1').then((reg) => {
         if (reg && reg.update) reg.update();
       }).catch(() => {});
     }
