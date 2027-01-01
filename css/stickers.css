@@ -1,4 +1,4 @@
-/* WorkOS v2.0 — Independent Stickers & Art Layer */
+/* WorkOS — Monochrome Botanical & Notebook Ink Stamps Layer (inspired by #68) */
 
 .stickers-overlay {
   position: fixed;
@@ -17,32 +17,34 @@
   pointer-events: auto;
   cursor: grab;
   user-select: none;
+  -webkit-user-select: none;
   touch-action: none;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  border-radius: 10px;
-  padding: 4px;
-  transition: box-shadow var(--motion-fast);
+  border-radius: var(--radius-md);
+  padding: 6px;
+  color: var(--text-primary);
+  opacity: 0.82;
+  transition: box-shadow var(--motion-fast), opacity var(--motion-fast), background-color var(--motion-fast);
 }
 
 .sticker-node:active {
   cursor: grabbing;
+  opacity: 1;
 }
 
 .sticker-node:hover {
-  box-shadow: 0 0 0 1px var(--border-primary);
-  background: rgba(255, 255, 255, 0.35);
-}
-
-[data-theme="dark"] .sticker-node:hover {
-  background: rgba(255, 255, 255, 0.08);
+  opacity: 1;
+  box-shadow: 0 0 0 1px var(--border-strong);
+  background: color-mix(in srgb, var(--bg-surface) 78%, transparent);
+  backdrop-filter: blur(4px);
 }
 
 .sticker-node img,
 .sticker-node svg {
-  width: 64px;
-  height: 64px;
+  width: 60px;
+  height: 60px;
   object-fit: contain;
   display: block;
   pointer-events: none;
@@ -50,24 +52,32 @@
 
 .sticker-remove {
   position: absolute;
-  top: -6px;
-  left: -6px;
-  width: 18px;
-  height: 18px;
+  top: -7px;
+  inset-inline-start: -7px;
+  width: 20px;
+  height: 20px;
   border-radius: 50%;
-  border: 1px solid var(--border-hairline);
-  background: var(--bg-elevated);
+  border: 1px solid var(--border-strong);
+  background: var(--bg-surface);
   color: var(--text-primary);
-  font-size: 11px;
+  font-size: 12px;
   line-height: 1;
   display: none;
   align-items: center;
   justify-content: center;
   cursor: pointer;
   padding: 0;
+  box-shadow: var(--shadow-card);
 }
 
-.sticker-node:hover .sticker-remove {
+.sticker-remove:hover {
+  background: var(--status-danger-bg);
+  color: var(--status-danger-ink);
+  border-color: transparent;
+}
+
+.sticker-node:hover .sticker-remove,
+.sticker-node:focus-within .sticker-remove {
   display: inline-flex;
 }
 
@@ -79,25 +89,32 @@
 }
 
 .sticker-pick-btn {
-  width: 48px;
-  height: 48px;
-  border-radius: 10px;
-  border: 1px solid var(--border-hairline);
+  width: 54px;
+  height: 54px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-subtle);
   background: var(--bg-canvas);
   color: var(--text-primary);
   display: inline-flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  padding: 6px;
+  padding: 8px;
+  transition: border-color var(--motion-fast), background-color var(--motion-fast), transform var(--motion-fast);
 }
 
 .sticker-pick-btn:hover {
-  border-color: var(--accent);
-  background: var(--accent-soft);
+  border-color: var(--accent-sage);
+  background: var(--accent-sage-soft);
+  color: var(--accent-sage);
+  transform: translateY(-1px);
+}
+
+.sticker-pick-btn:active {
+  transform: scale(0.95);
 }
 
 .sticker-pick-btn svg {
-  width: 30px;
-  height: 30px;
+  width: 32px;
+  height: 32px;
 }
