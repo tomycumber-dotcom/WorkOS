@@ -1,4 +1,4 @@
-const CACHE_NAME = 'workos-v2.0.3-fix1';
+const CACHE_NAME = 'workos-v2.0.4-phase4';
 const CORE_ASSETS = [
   './index.html',
   './manifest.json',
@@ -7,6 +7,7 @@ const CORE_ASSETS = [
   './css/layout.css',
   './css/components.css',
   './css/grid-hobonichi.css',
+  './css/today-tasks.css',
   './js/core/font-library.js',
   './js/core/icons-pixel.js',
   './js/core/schema.js',
@@ -16,8 +17,10 @@ const CORE_ASSETS = [
   './js/domain/analytics.js',
   './js/ui/side-peek.js',
   './js/ui/brush-bar.js',
+  './js/ui/today-panel.js',
   './js/ui/sidebar.js',
   './js/ui/grid-view.js',
+  './js/ui/tasks-view.js',
   './js/ui/app.js',
   './assets/icons/favicon.svg',
   './assets/icons/icon-192.png',
@@ -40,7 +43,6 @@ self.addEventListener('activate', (event) => {
   );
 });
 
-// Network-first so new GitHub Pages uploads appear immediately; offline falls back to cache.
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
   const reqUrl = new URL(event.request.url);
