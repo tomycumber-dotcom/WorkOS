@@ -371,3 +371,158 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* Batch 7 — Enhanced Customizable Tasks, RTL-Safe Date Pill & Timer Progress */
+.task-add-form {
+  flex-direction: column;
+  align-items: stretch;
+  padding: 10px 12px;
+  gap: 10px;
+}
+
+.task-options-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.task-edit-box {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  margin: 6px 0;
+  border-radius: var(--radius-md);
+  background: var(--bg-canvas);
+  border: 1px solid var(--border-strong);
+  animation: wosPopIn var(--motion-fast);
+}
+
+.task-pill-btn {
+  border: none;
+  cursor: pointer;
+  font-family: var(--font-ui);
+  transition: filter var(--motion-fast), transform var(--motion-fast);
+}
+
+.task-pill-btn:hover {
+  filter: brightness(0.95);
+}
+
+.task-pill-btn:active {
+  transform: scale(0.96);
+}
+
+.task-row-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  opacity: 0;
+  transition: opacity var(--motion-fast);
+}
+
+.task-row:hover .task-row-actions,
+.task-row:focus-within .task-row-actions {
+  opacity: 1;
+}
+
+@media (hover: none) {
+  .task-row-actions {
+    opacity: 0.78;
+  }
+}
+
+/* RTL-Safe Date Picker Pill (eliminates reversed Chrome Android placeholder) */
+.date-pill-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 10px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-surface);
+  color: var(--text-secondary);
+  font-size: var(--fs-meta);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: border-color var(--motion-fast), color var(--motion-fast), background-color var(--motion-fast);
+}
+
+.date-pill-wrap:hover {
+  border-color: var(--border-strong);
+  color: var(--text-primary);
+}
+
+.date-pill-wrap.has-value {
+  color: var(--accent-sage);
+  background: var(--accent-sage-soft);
+  border-color: color-mix(in srgb, var(--accent-sage) 32%, transparent);
+}
+
+.date-pill-native {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+  direction: ltr;
+}
+
+/* Timer Enhancements */
+.timer-head-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 26px;
+  padding: 0 11px;
+  border-radius: var(--radius-pill);
+  background: var(--bg-canvas);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-secondary);
+  font-size: var(--fs-meta);
+  font-weight: var(--fw-medium);
+}
+
+.timer-focus-input {
+  width: 100%;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-primary);
+  font-family: var(--font-ui);
+  font-size: var(--fs-table);
+  text-align: center;
+  padding: 6px 8px;
+  transition: background-color var(--motion-fast), border-color var(--motion-fast);
+}
+
+.timer-focus-input::placeholder {
+  color: var(--text-muted);
+}
+
+.timer-focus-input:hover,
+.timer-focus-input:focus {
+  outline: none;
+  background: var(--bg-canvas);
+  border-color: var(--border-subtle);
+}
+
+.timer-progress-track {
+  width: 100%;
+  height: 7px;
+  border-radius: var(--radius-pill);
+  background: var(--bg-elevated);
+  overflow: hidden;
+}
+
+.timer-progress-fill {
+  height: 100%;
+  width: 0%;
+  border-radius: var(--radius-pill);
+  background: linear-gradient(90deg, var(--accent-sage), var(--marker-sage));
+  transition: width 350ms var(--ease-out);
+}
