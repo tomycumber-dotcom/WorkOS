@@ -1,4 +1,4 @@
-const CACHE_NAME = 'workos-v2.0.4-phase4';
+const CACHE_NAME = 'workos-v2.0.5-phase5';
 const CORE_ASSETS = [
   './index.html',
   './manifest.json',
@@ -8,6 +8,9 @@ const CORE_ASSETS = [
   './css/components.css',
   './css/grid-hobonichi.css',
   './css/today-tasks.css',
+  './css/heatmap.css',
+  './css/stickers.css',
+  './css/print.css',
   './js/core/font-library.js',
   './js/core/icons-pixel.js',
   './js/core/schema.js',
@@ -21,6 +24,10 @@ const CORE_ASSETS = [
   './js/ui/sidebar.js',
   './js/ui/grid-view.js',
   './js/ui/tasks-view.js',
+  './js/ui/analytics-view.js',
+  './js/ui/archive-view.js',
+  './js/ui/stickers-layer.js',
+  './js/ui/settings-view.js',
   './js/ui/app.js',
   './assets/icons/favicon.svg',
   './assets/icons/icon-192.png',
