@@ -1,24 +1,34 @@
-/* WorkOS v2.0 — Artistic Today Square Panel & Tasks / Manual Timer */
+/* WorkOS — Artistic Today Square Panel & Tasks / Manual Timer */
 
 /* Square Artistic Today Panel (Sidebar Top) */
 .today-art-card {
   position: relative;
   width: 100%;
   aspect-ratio: 1 / 1;
-  border-radius: var(--radius-panel);
-  border: 1px solid var(--border-hairline);
-  background: var(--bg-elevated);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border-subtle);
+  background: linear-gradient(
+    145deg,
+    var(--bg-surface) 0%,
+    color-mix(in srgb, var(--bg-elevated) 72%, var(--bg-surface)) 100%
+  );
   overflow: hidden;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  padding: 12px;
-  transition: border-color var(--motion-fast);
+  padding: 14px;
+  box-shadow: var(--shadow-card);
+  transition: border-color var(--motion-normal), box-shadow var(--motion-normal);
+}
+
+.today-art-card:hover {
+  border-color: var(--border-strong);
 }
 
 .today-art-card.has-visual {
   border-color: transparent;
-  color: #FFFFFF;
+  color: #FAF9F5;
+  box-shadow: var(--shadow-paper);
 }
 
 .today-art-media {
@@ -36,9 +46,9 @@
   inset: 0;
   background: linear-gradient(
     to bottom,
-    rgba(16, 18, 22, 0.34) 0%,
-    rgba(16, 18, 22, 0.18) 45%,
-    rgba(16, 18, 22, 0.62) 100%
+    rgba(24, 25, 22, 0.42) 0%,
+    rgba(24, 25, 22, 0.12) 45%,
+    rgba(24, 25, 22, 0.68) 100%
   );
   z-index: 1;
   pointer-events: none;
@@ -61,52 +71,85 @@
 }
 
 .today-clock {
-  font-size: 2rem;
-  font-weight: 500;
+  font-size: 2.05rem;
+  font-weight: var(--fw-semibold);
   line-height: 1;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.03em;
+  color: var(--text-primary);
+}
+
+.today-art-card.has-visual .today-clock {
+  color: #FAF9F5;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.28);
 }
 
 .today-date-label {
   font-size: var(--fs-meta);
-  opacity: 0.78;
-  margin-top: 4px;
+  font-weight: var(--fw-medium);
+  color: var(--text-secondary);
+  margin-top: 5px;
 }
 
-.today-art-card.has-visual .icon-btn {
-  color: rgba(255, 255, 255, 0.88);
-  background: rgba(16, 18, 22, 0.28);
+.today-art-card.has-visual .today-date-label {
+  color: rgba(250, 249, 245, 0.88);
 }
 
-.today-art-card.has-visual .icon-btn:hover {
-  background: rgba(16, 18, 22, 0.48);
-  color: #FFFFFF;
+.today-edit-btn {
+  width: 28px;
+  height: 28px;
+  border-radius: var(--radius-sm);
+}
+
+.today-art-card.has-visual .today-edit-btn {
+  color: rgba(250, 249, 245, 0.92);
+  background: rgba(24, 25, 22, 0.34);
+  backdrop-filter: blur(6px);
+}
+
+.today-art-card.has-visual .today-edit-btn:hover {
+  background: rgba(24, 25, 22, 0.56);
+  color: #FAF9F5;
+}
+
+.today-empty-hint {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--text-muted);
+  font-size: 0.7rem;
+  padding-top: 6px;
+  border-top: 1px dashed var(--border-subtle);
 }
 
 .today-countdown {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
-  gap: 6px;
-  padding-top: 6px;
-  border-top: 1px solid var(--border-hairline);
+  gap: 8px;
+  padding: 6px 9px;
+  border-radius: var(--radius-sm);
+  background: var(--accent-terracotta-soft);
+  color: var(--accent-terracotta);
 }
 
 .today-art-card.has-visual .today-countdown {
-  border-top-color: rgba(255, 255, 255, 0.26);
+  background: rgba(24, 25, 22, 0.48);
+  backdrop-filter: blur(6px);
+  border: 1px solid rgba(250, 249, 245, 0.16);
+  color: #FAF9F5;
 }
 
 .today-cd-title {
-  font-size: var(--fs-meta);
-  opacity: 0.86;
+  font-size: 0.7rem;
+  font-weight: var(--fw-medium);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .today-cd-value {
-  font-size: var(--fs-table);
-  font-weight: 600;
+  font-size: var(--fs-meta);
+  font-weight: var(--fw-semibold);
   white-space: nowrap;
 }
 
@@ -114,50 +157,56 @@
   display: flex;
   align-items: center;
   gap: 6px;
-  padding: 4px 6px;
-  border-radius: 9px;
+  padding: 5px 8px;
+  border-radius: var(--radius-sm);
   background: var(--bg-surface);
-  border: 1px solid var(--border-hairline);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-primary);
 }
 
 .today-art-card.has-visual .today-audio-bar {
-  background: rgba(16, 18, 22, 0.42);
-  border-color: rgba(255, 255, 255, 0.20);
-  color: #FFFFFF;
+  background: rgba(24, 25, 22, 0.48);
+  backdrop-filter: blur(6px);
+  border-color: rgba(250, 249, 245, 0.18);
+  color: #FAF9F5;
 }
 
 .today-audio-name {
   flex: 1;
   min-width: 0;
-  font-size: 0.68rem;
+  font-size: 0.7rem;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .today-editor {
-  background: var(--bg-elevated);
-  border: 1px solid var(--border-hairline);
-  border-radius: var(--radius-panel);
-  padding: 10px;
+  margin-top: 8px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: 12px;
   display: flex;
   flex-direction: column;
   gap: 8px;
+  box-shadow: var(--shadow-card);
+  animation: wosPopIn var(--motion-fast);
 }
 
-/* Tasks & Manual Focus Timer Page */
+/* Tasks & Manual Focus Timer Page (full polish in Batch 7) */
 .tasks-layout {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 300px;
-  gap: 16px;
+  grid-template-columns: minmax(0, 1fr) 310px;
+  gap: 18px;
   align-items: start;
 }
 
-.tasks-card {
-  background: var(--bg-elevated);
-  border: 1px solid var(--border-hairline);
-  border-radius: var(--radius-panel);
-  padding: 16px;
+.tasks-card,
+.timer-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  padding: 18px 20px;
   display: flex;
   flex-direction: column;
   gap: 12px;
@@ -168,10 +217,10 @@
   align-items: center;
   gap: 8px;
   flex-wrap: wrap;
-  padding: 6px;
-  border: 1px solid var(--border-hairline);
-  border-radius: var(--radius-control);
-  background: var(--bg-surface);
+  padding: 8px;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  background: var(--bg-canvas);
 }
 
 .task-add-input {
@@ -192,7 +241,8 @@
 .task-filters {
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: 6px;
+  flex-wrap: wrap;
 }
 
 .task-list {
@@ -204,8 +254,9 @@
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 10px 6px;
-  border-bottom: 1px solid var(--border-hairline);
+  padding: 11px 8px;
+  border-bottom: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
   transition: background-color var(--motion-fast);
 }
 
@@ -218,11 +269,11 @@
 }
 
 .task-check {
-  width: 18px;
-  height: 18px;
-  border-radius: 5px;
-  border: 1px solid var(--border-primary);
-  background: transparent;
+  width: 20px;
+  height: 20px;
+  border-radius: 6px;
+  border: 1.5px solid var(--border-strong);
+  background: var(--bg-canvas);
   color: var(--accent-text);
   display: inline-flex;
   align-items: center;
@@ -230,12 +281,16 @@
   cursor: pointer;
   padding: 0;
   flex-shrink: 0;
-  transition: background-color var(--motion-fast), border-color var(--motion-fast);
+  transition: background-color var(--motion-fast), border-color var(--motion-fast), transform var(--motion-fast);
+}
+
+.task-check:active {
+  transform: scale(0.92);
 }
 
 .task-check.done {
-  background: var(--accent);
-  border-color: var(--accent);
+  background: var(--accent-sage);
+  border-color: var(--accent-sage);
 }
 
 .task-body {
@@ -243,7 +298,7 @@
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 3px;
 }
 
 .task-title {
@@ -260,6 +315,7 @@
   display: flex;
   align-items: center;
   gap: 8px;
+  flex-wrap: wrap;
   font-size: var(--fs-meta);
   color: var(--text-secondary);
 }
@@ -268,36 +324,27 @@
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  padding: 1px 6px;
-  border-radius: 999px;
-  background: var(--bg-surface);
-  border: 1px solid var(--border-hairline);
-  font-size: 0.68rem;
+  padding: 2px 8px;
+  border-radius: var(--radius-pill);
+  background: var(--bg-elevated);
+  font-size: 0.7rem;
 }
 
-/* Manual Independent Timer Card */
 .timer-card {
-  background: var(--bg-elevated);
-  border: 1px solid var(--border-hairline);
-  border-radius: var(--radius-panel);
-  padding: 18px 16px;
-  display: flex;
-  flex-direction: column;
   align-items: center;
-  gap: 14px;
   text-align: center;
 }
 
 .timer-display {
-  font-size: 2.65rem;
-  font-weight: 500;
+  font-size: 2.85rem;
+  font-weight: var(--fw-semibold);
   line-height: 1.1;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.03em;
   color: var(--text-primary);
 }
 
 .timer-display.is-running {
-  color: var(--accent);
+  color: var(--accent-sage);
 }
 
 .timer-presets {
@@ -323,11 +370,4 @@
   .tasks-layout {
     grid-template-columns: minmax(0, 1fr);
   }
-}
-
-/* RTL Date Input Fix */
-input[type="date"],
-input[type="datetime-local"] {
-  direction: ltr;
-  text-align: center;
 }
