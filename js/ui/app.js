@@ -97,12 +97,59 @@
         btn.addEventListener('click', () => switchTab(btn.dataset.tab));
       });
 
-      sidebarBtn.setAttribute('aria-expanded', shell.classList.contains('sidebar-collapsed') ? 'false' : 'true');
+      const sidebarEl = document.getElementById('sidebar');
+      function applySidebarState(collapsed) {
+        const isMobile = typeof window !== 'undefined' && window.innerWidth <= 640;
+        shell.classList.toggle('sidebar-collapsed', collapsed);
+        shell.setAttribute('data-sidebar', collapsed ? 'collapsed' : 'open');
+        sidebarBtn.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+        if (sidebarEl && !isMobile) {
+          sidebarEl.style.width = collapsed ? '84px' : '272px';
+          sidebarEl.style.flexBasis = collapsed ? '84px' : '272px';
+          sidebarEl.style.minWidth = collapsed ? '84px' : '272px';
+          sidebarEl.style.maxWidth = collapsed ? '84px' : '272px';
+        } else if (sidebarEl) {
+          sidebarEl.style.width = '';
+          sidebarEl.style.flexBasis = '';
+          sidebarEl.style.minWidth = '';
+          sidebarEl.style.maxWidth = '';
+        }
+        const topCardEl = shell.querySelector('.sidebar-top-card');
+        if (topCardEl && !isMobile) {
+          topCardEl.style.height = collapsed ? '56px' : '244px';
+        } else if (topCardEl) {
+          topCardEl.style.height = '';
+        }
+      }
+
+      global.WorkOSToggleSidebar = (force) => {
+        const next = typeof force === 'boolean' ? force : !shell.classList.contains('sidebar-collapsed');
+        applySidebarState(next);
+        try { localStorage.setItem('workos-sidebar-collapsed', next ? '1' : '0'); } catch (_) {}
+      };
+
+      try {
+        if (localStorage.getItem('workos-sidebar-collapsed') === '1') {
+          applySidebarState(true);
+        } else {
+          applySidebarState(false);
+        }
+      } catch (_) {
+        applySidebarState(false);
+      }
+
       sidebarBtn.addEventListener('click', (e) => {
         e.preventDefault();
         e.stopPropagation();
-        const isCollapsed = shell.classList.toggle('sidebar-collapsed');
-        sidebarBtn.setAttribute('aria-expanded', isCollapsed ? 'false' : 'true');
+        global.WorkOSToggleSidebar();
+      });
+
+      document.addEventListener('click', (e) => {
+        const expandEl = e.target && e.target.closest ? e.target.closest('[data-rail-expand]') : null;
+        if (expandEl) {
+          e.preventDefault();
+          global.WorkOSToggleSidebar(false);
+        }
       });
 
       themeBtn.addEventListener('click', () => {
@@ -192,7 +239,7 @@
     });
 
     if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
-      navigator.serviceWorker.register('./sw.js?v=3.2.1').then((reg) => {
+      navigator.serviceWorker.register('./sw.js?v=3.3.0').then((reg) => {
         if (reg && reg.update) reg.update();
       }).catch(() => {});
     }
