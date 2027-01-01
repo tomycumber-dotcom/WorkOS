@@ -1,9 +1,17 @@
 /**
- * WorkOS v2.0 — Hierarchical Sidebar (Domains -> Activities -> Branches -> Items)
- * Clicking Activity / Branch / Item highlights its squares in the grid (Spotlight)
- * and selects it in the Active Brush Bar for instant tagging.
+ * WorkOS — Hierarchical Sidebar (Domains -> Activities -> Branches -> Items)
+ * Full CRUD (add/edit/done/delete), Spotlight highlighting, and compact 64px rail view.
  */
 (function (global) {
+  const MILDLINER_PRESETS = [
+    '#4A6B56', // Sage
+    '#6C98B4', // Slate Blue
+    '#C76F45', // Terracotta
+    '#D6A856', // Honey Amber
+    '#C9858C', // Dusty Rose
+    '#8E84B5'  // Stone Lavender
+  ];
+
   function esc(str) {
     return String(str == null ? '' : str)
       .replace(/&/g, '&amp;')
@@ -16,12 +24,18 @@
     const expandedActs = new Set();
     const expandedBranches = new Set();
     let showAddActivity = false;
+    let showAddDomain = false;
+    let selectedActColor = MILDLINER_PRESETS[0];
     let addingBranchFor = null;
     let addingItemFor = null; // `${actId}|${branchId}`
+    let editingNode = null;   // { kind: 'domain'|'branch'|'item', actId?, branchId?, id, name }
 
-    const icon = global.WorkOSIcons.icon;
+    const icon = () => global.WorkOSIcons.icon;
     const todayHost = document.createElement('div');
     const treeHost = document.createElement('div');
+    const railHost = document.createElement('div');
+    railHost.className = 'sidebar-rail';
+
     let todayPanel = null;
     let mounted = false;
 
@@ -30,6 +44,12 @@
       container.innerHTML = '';
       container.appendChild(todayHost);
       container.appendChild(treeHost);
+
+      const parentSidebar = container.closest('.sidebar');
+      if (parentSidebar && !parentSidebar.querySelector('.sidebar-rail')) {
+        parentSidebar.appendChild(railHost);
+      }
+
       if (global.WorkOSTodayPanel) {
         todayPanel = global.WorkOSTodayPanel.createTodayPanel(todayHost, store);
         todayPanel.render();
@@ -37,119 +57,311 @@
       mounted = true;
     }
 
+    function renderRail(activeActivities, spot) {
+      const ico = icon();
+      const now = new Date();
+      const dayNum = String(now.getDate());
+      railHost.innerHTML = `
+        <button type="button" class="rail-dot-btn" data-rail-expand title="توسيع الشريط الجانبي" aria-label="توسيع الشريط الجانبي">
+          <span class="font-num" style="font-size:0.78rem; font-weight:700; color:var(--accent-terracotta);">${dayNum}</span>
+        </button>
+        <div class="divider-hair" style="width:28px; margin:2px 0;"></div>
+        ${activeActivities.map((act) => {
+          const isSpot = spot.type === 'activity' && spot.id === act.id;
+          return `
+            <button type="button" class="rail-dot-btn ${isSpot ? 'active' : ''}" data-rail-act="${esc(act.id)}" title="${esc(act.name)}" aria-label="${esc(act.name)}">
+              <span class="rail-color-swatch" style="background:${esc(act.color || MILDLINER_PRESETS[0])};"></span>
+            </button>
+          `;
+        }).join('')}
+        <button type="button" class="rail-dot-btn" data-rail-add title="إضافة نشاط" aria-label="إضافة نشاط" style="color:var(--text-muted); margin-top:4px;">
+          ${ico('plus', 'sm')}
+        </button>
+      `;
+
+      const expBtn = railHost.querySelector('[data-rail-expand]');
+      if (expBtn) {
+        expBtn.addEventListener('click', () => {
+          const shell = container.closest('.app-shell');
+          if (shell) shell.classList.remove('sidebar-collapsed');
+        });
+      }
+
+      const addBtn = railHost.querySelector('[data-rail-add]');
+      if (addBtn) {
+        addBtn.addEventListener('click', () => {
+          const shell = container.closest('.app-shell');
+          if (shell) shell.classList.remove('sidebar-collapsed');
+          showAddActivity = true;
+          render();
+        });
+      }
+
+      railHost.querySelectorAll('[data-rail-act]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const id = btn.dataset.railAct;
+          store.setSession({ activeActivityId: id, activeBranchId: null, activeItemId: null }, 'brush');
+          store.toggleSpotlight('activity', id);
+        });
+      });
+    }
+
+    function renderActivityNode(act, spot) {
+      const ico = icon();
+      const isExp = expandedActs.has(act.id);
+      const isSpotAct = spot.type === 'activity' && spot.id === act.id;
+      const branches = act.branches || [];
+
+      const branchesHtml = isExp ? `
+        <div class="tree-branches">
+          ${branches.map((br) => {
+            const brExp = expandedBranches.has(br.id);
+            const isSpotBr = spot.type === 'branch' && spot.id === br.id;
+            const itemKey = act.id + '|' + br.id;
+            const isEditingBr = editingNode && editingNode.kind === 'branch' && editingNode.id === br.id;
+            const items = br.items || [];
+
+            return `
+              <div class="tree-branch-wrap">
+                ${isEditingBr ? `
+                  <form class="inline-add-form" data-form="edit-branch" data-act-id="${esc(act.id)}" data-branch-id="${esc(br.id)}" style="margin:2px 0; padding:6px;">
+                    <div class="inline-add-row">
+                      <input class="input" name="name" type="text" value="${esc(br.name)}" required style="padding:5px 8px; font-size:var(--fs-meta);" />
+                      <button class="btn btn-primary btn-sm" type="submit">حفظ</button>
+                      <button class="btn btn-ghost btn-sm" type="button" data-action="cancel-edit">×</button>
+                    </div>
+                  </form>
+                ` : `
+                  <div class="tree-row ${isSpotBr ? 'active-spot' : ''} ${br.done ? 'is-done' : ''}">
+                    <button type="button" class="tree-mini-btn" data-toggle-branch="${esc(br.id)}" aria-label="توسيع الفرع">${ico(brExp ? 'chevronDown' : 'chevronLeft', 'sm')}</button>
+                    <span class="tree-row-label tree-sub-label" data-spot-type="branch" data-spot-id="${esc(br.id)}" data-act-id="${esc(act.id)}">${esc(br.name)}</span>
+                    <div class="tree-row-actions">
+                      <button type="button" class="tree-mini-btn" data-toggle-done-branch="${esc(itemKey)}" title="${br.done ? 'إعادة فتح' : 'تم'}">${ico('check', 'sm')}</button>
+                      <button type="button" class="tree-mini-btn" data-edit-branch="${esc(itemKey)}" data-name="${esc(br.name)}" title="تعديل">${ico('edit', 'sm')}</button>
+                      <button type="button" class="tree-mini-btn" data-open-item="${esc(itemKey)}" title="إضافة درس/عنصر">${ico('plus', 'sm')}</button>
+                      <button type="button" class="tree-mini-btn danger" data-del-branch="${esc(itemKey)}" title="حذف">${ico('trash', 'sm')}</button>
+                    </div>
+                  </div>
+                `}
+
+                ${addingItemFor === itemKey ? `
+                  <form class="inline-add-form" data-form="add-item" data-act-id="${esc(act.id)}" data-branch-id="${esc(br.id)}" style="margin:3px 0; padding:6px;">
+                    <div class="inline-add-row">
+                      <input class="input" name="itemName" type="text" placeholder="اسم الدرس/الخطوة..." required style="padding:5px 8px; font-size:var(--fs-meta);" />
+                      <button class="btn btn-primary btn-sm" type="submit">+</button>
+                      <button class="btn btn-ghost btn-sm" type="button" data-action="cancel-item">×</button>
+                    </div>
+                  </form>
+                ` : ''}
+
+                ${brExp && items.length > 0 ? `
+                  <div class="tree-items">
+                    ${items.map((it) => {
+                      const isSpotIt = spot.type === 'item' && spot.id === it.id;
+                      const isEditingIt = editingNode && editingNode.kind === 'item' && editingNode.id === it.id;
+                      const itKey = act.id + '|' + br.id + '|' + it.id;
+                      if (isEditingIt) {
+                        return `
+                          <form class="inline-add-form" data-form="edit-item" data-act-id="${esc(act.id)}" data-branch-id="${esc(br.id)}" data-item-id="${esc(it.id)}" style="margin:2px 0; padding:6px;">
+                            <div class="inline-add-row">
+                              <input class="input" name="name" type="text" value="${esc(it.name)}" required style="padding:5px 8px; font-size:var(--fs-meta);" />
+                              <button class="btn btn-primary btn-sm" type="submit">حفظ</button>
+                              <button class="btn btn-ghost btn-sm" type="button" data-action="cancel-edit">×</button>
+                            </div>
+                          </form>
+                        `;
+                      }
+                      return `
+                        <div class="tree-row ${isSpotIt ? 'active-spot' : ''} ${it.done ? 'is-done' : ''}">
+                          <span class="color-dot round" style="width:5px; height:5px; background:${it.done ? 'var(--accent-sage)' : 'var(--text-muted)'}; margin-inline:4px;"></span>
+                          <span class="tree-row-label tree-sub-label" data-spot-type="item" data-spot-id="${esc(it.id)}" data-branch-id="${esc(br.id)}" data-act-id="${esc(act.id)}">${esc(it.name)}</span>
+                          <div class="tree-row-actions">
+                            <button type="button" class="tree-mini-btn" data-toggle-done-item="${esc(itKey)}" title="${it.done ? 'إعادة فتح' : 'تم'}">${ico('check', 'sm')}</button>
+                            <button type="button" class="tree-mini-btn" data-edit-item="${esc(itKey)}" data-name="${esc(it.name)}" title="تعديل">${ico('edit', 'sm')}</button>
+                            <button type="button" class="tree-mini-btn danger" data-del-item="${esc(itKey)}" title="حذف">${ico('trash', 'sm')}</button>
+                          </div>
+                        </div>
+                      `;
+                    }).join('')}
+                  </div>
+                ` : ''}
+              </div>
+            `;
+          }).join('')}
+
+          ${addingBranchFor === act.id ? `
+            <form class="inline-add-form" data-form="add-branch" data-act-id="${esc(act.id)}" style="margin:3px 0; padding:6px;">
+              <div class="inline-add-row">
+                <input class="input" name="branchName" type="text" placeholder="اسم الفصل/المرحلة..." required style="padding:5px 8px; font-size:var(--fs-meta);" />
+                <button class="btn btn-primary btn-sm" type="submit">+</button>
+                <button class="btn btn-ghost btn-sm" type="button" data-action="cancel-branch">×</button>
+              </div>
+            </form>
+          ` : `
+            <button type="button" class="tree-add-ghost" data-open-branch="${esc(act.id)}">
+              ${ico('plus', 'sm')}<span>إضافة فرع/فصل</span>
+            </button>
+          `}
+        </div>
+      ` : '';
+
+      return `
+        <div class="tree-activity">
+          <div class="tree-row ${isSpotAct ? 'active-spot' : ''}">
+            <button type="button" class="tree-mini-btn" data-toggle-act="${esc(act.id)}" aria-label="توسيع النشاط">${ico(isExp ? 'chevronDown' : 'chevronLeft', 'sm')}</button>
+            <span class="act-color-bar" style="background:${esc(act.color || MILDLINER_PRESETS[0])}"></span>
+            <span class="tree-row-label" data-spot-type="activity" data-spot-id="${esc(act.id)}">${esc(act.name)}</span>
+            <div class="tree-row-actions">
+              <button type="button" class="tree-mini-btn" data-edit-act="${esc(act.id)}" title="إعدادات النشاط">${ico('settings', 'sm')}</button>
+            </div>
+          </div>
+          ${branchesHtml}
+        </div>
+      `;
+    }
+
     function render() {
       ensureMounted();
+      const ico = icon();
       const state = store.getState();
       const session = store.getSession();
-      const activeActivities = state.activities.filter((a) => !a.archived);
-      const spot = session.spotlight;
+      const domains = state.domains || [];
+      const activeActivities = (state.activities || []).filter((a) => !a.archived);
+      const spot = session.spotlight || { type: 'none', id: null };
+
+      renderRail(activeActivities, spot);
+
+      const addDomainForm = showAddDomain ? `
+        <form class="inline-add-form" data-form="add-domain">
+          <div class="inline-add-row">
+            <input class="input" name="domainName" type="text" placeholder="اسم المجال (مثال: دراسة، عمل، صحة)..." required />
+          </div>
+          <div class="inline-add-row">
+            <button class="btn btn-primary btn-sm" type="submit" style="flex:1;">إضافة مجال</button>
+            <button class="btn btn-ghost btn-sm" type="button" data-action="cancel-domain">إلغاء</button>
+          </div>
+        </form>
+      ` : '';
 
       const addActForm = showAddActivity ? `
-        <form class="inline-add-form" data-form="add-activity" style="flex-direction:column; align-items:stretch;">
-          <input class="input-bare" name="actName" type="text" placeholder="اسم النشاط (مثال: رياضيات، تصميم...)" required style="background:var(--bg-elevated); border-color:var(--border-hairline);" />
-          <div style="display:flex; gap:6px;">
-            <select class="brush-select" name="trackType" style="flex:1; max-width:none;">
+        <form class="inline-add-form" data-form="add-activity">
+          <input class="input" name="actName" type="text" placeholder="اسم النشاط (مثال: رياضيات، تصميم...)" required />
+          ${domains.length > 0 ? `
+            <select class="select" name="domainId" style="font-size:var(--fs-meta); padding:6px 8px;">
+              <option value="">بدون مجال</option>
+              ${domains.map((d) => `<option value="${esc(d.id)}">${esc(d.name)}</option>`).join('')}
+            </select>
+          ` : ''}
+          <div class="inline-add-row">
+            <select class="select" name="trackType" style="flex:1; font-size:var(--fs-meta); padding:6px 8px;">
               <option value="time">وقت (مربعات)</option>
               <option value="counter">عدّاد كمّي</option>
               <option value="binary">إنجاز يومي</option>
               <option value="project">مشروع</option>
             </select>
-            <input class="brush-select" name="unitMin" type="number" min="5" max="120" value="15" title="دقائق المربع" style="width:62px; min-width:0;" />
+            <input class="input font-num" name="unitMin" type="number" min="5" max="120" value="15" title="دقائق المربع" style="width:62px; padding:6px;" />
+            <input class="input font-num" name="capacity" type="number" min="1" max="16" value="4" title="السعة اليومية" style="width:56px; padding:6px;" />
           </div>
-          <div style="display:flex; gap:6px;">
-            <input class="brush-select" name="capacity" type="number" min="1" max="16" value="4" title="سعة المربعات اليومية" style="width:62px; min-width:0;" />
-            <input type="color" name="actColor" value="#2F6FEB" title="لون النشاط" />
-            <button class="btn btn-primary" type="submit" style="flex:1;">حفظ</button>
-            <button class="btn" type="button" data-action="cancel-act">إلغاء</button>
+          <div class="inline-color-swatches" role="group" aria-label="اختر لون النشاط">
+            ${MILDLINER_PRESETS.map((hex) => `
+              <button type="button" class="swatch-btn ${selectedActColor === hex ? 'selected' : ''}" data-pick-act-color="${hex}" style="background:${hex};" title="${hex}"></button>
+            `).join('')}
+            <input type="color" name="actColor" value="${selectedActColor}" title="لون مخصص" style="width:24px; height:24px; border:1px solid var(--border-subtle); border-radius:6px; padding:1px; background:var(--bg-surface); cursor:pointer;" />
+          </div>
+          <div class="inline-add-row">
+            <button class="btn btn-primary btn-sm" type="submit" style="flex:1;">حفظ النشاط</button>
+            <button class="btn btn-ghost btn-sm" type="button" data-action="cancel-act">إلغاء</button>
           </div>
         </form>
       ` : '';
 
-      const treeHtml = activeActivities.map((act) => {
-        const isExp = expandedActs.has(act.id);
-        const isSpotAct = spot.type === 'activity' && spot.id === act.id;
-        const branches = act.branches || [];
-
-        const branchesHtml = isExp ? `
-          <div class="tree-branches">
-            ${branches.map((br) => {
-              const brExp = expandedBranches.has(br.id);
-              const isSpotBr = spot.type === 'branch' && spot.id === br.id;
-              const itemKey = act.id + '|' + br.id;
-              return `
-                <div>
-                  <div class="tree-row ${isSpotBr ? 'active-spot' : ''}">
-                    <button type="button" class="tree-mini-btn" data-toggle-branch="${esc(br.id)}" aria-label="توسيع">${brExp ? '▾' : '▸'}</button>
-                    <span class="tree-row-label tree-sub-label" data-spot-type="branch" data-spot-id="${esc(br.id)}" data-act-id="${esc(act.id)}">${esc(br.name)}</span>
-                    <button type="button" class="tree-mini-btn" data-open-item="${esc(itemKey)}" title="إضافة درس/عنصر">${icon('plus', 'sm')}</button>
-                  </div>
-                  ${addingItemFor === itemKey ? `
-                    <form class="inline-add-form" data-form="add-item" data-act-id="${esc(act.id)}" data-branch-id="${esc(br.id)}" style="margin:4px 0;">
-                      <input class="input-bare" name="itemName" type="text" placeholder="اسم الدرس/الخطوة..." required style="flex:1; background:var(--bg-elevated); border-color:var(--border-hairline);" />
-                      <button class="btn btn-primary" type="submit" style="height:28px; padding:0 8px;">+</button>
-                    </form>
-                  ` : ''}
-                  ${brExp && br.items && br.items.length > 0 ? `
-                    <div class="tree-items">
-                      ${br.items.map((it) => {
-                        const isSpotIt = spot.type === 'item' && spot.id === it.id;
-                        return `<div class="tree-row ${isSpotIt ? 'active-spot' : ''}" data-spot-type="item" data-spot-id="${esc(it.id)}" data-branch-id="${esc(br.id)}" data-act-id="${esc(act.id)}">
-                          <span class="tree-row-label tree-sub-label">• ${esc(it.name)}</span>
-                        </div>`;
-                      }).join('')}
-                    </div>
-                  ` : ''}
+      // Group activities by optional Domains
+      const groupedHtml = [];
+      domains.forEach((dom) => {
+        const list = activeActivities.filter((a) => a.domainId === dom.id);
+        const isEditingDom = editingNode && editingNode.kind === 'domain' && editingNode.id === dom.id;
+        groupedHtml.push(`
+          <div class="tree-domain-group">
+            ${isEditingDom ? `
+              <form class="inline-add-form" data-form="edit-domain" data-domain-id="${esc(dom.id)}" style="margin:2px 0; padding:6px;">
+                <div class="inline-add-row">
+                  <input class="input" name="name" type="text" value="${esc(dom.name)}" required style="padding:5px 8px; font-size:var(--fs-meta);" />
+                  <button class="btn btn-primary btn-sm" type="submit">حفظ</button>
+                  <button class="btn btn-ghost btn-sm" type="button" data-action="cancel-edit">×</button>
                 </div>
-              `;
-            }).join('')}
-            ${addingBranchFor === act.id ? `
-              <form class="inline-add-form" data-form="add-branch" data-act-id="${esc(act.id)}" style="margin:4px 0;">
-                <input class="input-bare" name="branchName" type="text" placeholder="اسم الفصل/المرحلة..." required style="flex:1; background:var(--bg-elevated); border-color:var(--border-hairline);" />
-                <button class="btn btn-primary" type="submit" style="height:28px; padding:0 8px;">+</button>
               </form>
             ` : `
-              <button type="button" class="tree-row" data-open-branch="${esc(act.id)}" style="border:none; background:transparent; color:var(--text-muted); font-size:var(--fs-meta);">
-                <span>+ إضافة فرع/فصل</span>
-              </button>
+              <div class="tree-domain-head">
+                <span>${esc(dom.name)}</span>
+                <div class="tree-row-actions">
+                  <button type="button" class="tree-mini-btn" data-edit-domain="${esc(dom.id)}" data-name="${esc(dom.name)}" title="تعديل المجال">${ico('edit', 'sm')}</button>
+                  <button type="button" class="tree-mini-btn danger" data-del-domain="${esc(dom.id)}" title="حذف المجال">${ico('trash', 'sm')}</button>
+                </div>
+              </div>
             `}
-          </div>
-        ` : '';
-
-        return `
-          <div class="tree-activity">
-            <div class="tree-row ${isSpotAct ? 'active-spot' : ''}">
-              <button type="button" class="tree-mini-btn" data-toggle-act="${esc(act.id)}" aria-label="توسيع">${isExp ? '▾' : '▸'}</button>
-              <span class="act-color-bar" style="background:${esc(act.color || '#2F6FEB')}"></span>
-              <span class="tree-row-label" data-spot-type="activity" data-spot-id="${esc(act.id)}">${esc(act.name)}</span>
-              <button type="button" class="tree-mini-btn" data-edit-act="${esc(act.id)}" title="إعدادات النشاط">${icon('settings', 'sm')}</button>
+            <div class="tree-list">
+              ${list.map((act) => renderActivityNode(act, spot)).join('') || '<div class="muted" style="padding:2px 8px; font-size:0.7rem;">لا أنشطة بعد في هذا المجال</div>'}
             </div>
-            ${branchesHtml}
           </div>
-        `;
-      }).join('');
+        `);
+      });
+
+      const ungrouped = activeActivities.filter((a) => !a.domainId || !domains.some((d) => d.id === a.domainId));
+      if (ungrouped.length > 0) {
+        groupedHtml.push(`
+          <div class="tree-domain-group">
+            ${domains.length > 0 ? '<div class="tree-domain-head"><span>عام</span></div>' : ''}
+            <div class="tree-list">${ungrouped.map((act) => renderActivityNode(act, spot)).join('')}</div>
+          </div>
+        `);
+      }
 
       treeHost.innerHTML = `
         <div class="tree-header">
           <span class="section-label">الأنشطة والفروع</span>
-          <button type="button" class="icon-btn" data-action="toggle-add-act" title="إضافة نشاط" aria-label="إضافة نشاط">${icon('plus', 'sm')}</button>
+          <div class="tree-header-actions">
+            <button type="button" class="icon-btn" data-action="toggle-add-domain" title="إضافة مجال" aria-label="إضافة مجال" style="width:28px; height:28px;">${ico('folder', 'sm')}</button>
+            <button type="button" class="icon-btn" data-action="toggle-add-act" title="إضافة نشاط" aria-label="إضافة نشاط" style="width:28px; height:28px;">${ico('plus', 'sm')}</button>
+          </div>
         </div>
-
+        ${addDomainForm}
         ${addActForm}
-
-        <div style="display:flex; flex-direction:column; gap:2px;">
-          ${treeHtml || '<div class="muted sidebar-note">اضغط + لإضافة أول نشاط أو مشروع.</div>'}
-        </div>
+        ${groupedHtml.join('') || '<div class="muted sidebar-note">اضغط + لإضافة أول نشاط أو مشروع.</div>'}
       `;
 
       bindEvents();
     }
 
     function bindEvents() {
-      const addBtn = treeHost.querySelector('[data-action="toggle-add-act"]');
-      if (addBtn) addBtn.addEventListener('click', () => { showAddActivity = !showAddActivity; render(); });
+      const addDomBtn = treeHost.querySelector('[data-action="toggle-add-domain"]');
+      if (addDomBtn) addDomBtn.addEventListener('click', () => { showAddDomain = !showAddDomain; showAddActivity = false; render(); });
+      const cancelDom = treeHost.querySelector('[data-action="cancel-domain"]');
+      if (cancelDom) cancelDom.addEventListener('click', () => { showAddDomain = false; render(); });
 
+      const domForm = treeHost.querySelector('[data-form="add-domain"]');
+      if (domForm) {
+        domForm.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const name = domForm.domainName.value.trim();
+          if (!name) return;
+          store.addDomain({ name });
+          showAddDomain = false;
+        });
+      }
+
+      const addBtn = treeHost.querySelector('[data-action="toggle-add-act"]');
+      if (addBtn) addBtn.addEventListener('click', () => { showAddActivity = !showAddActivity; showAddDomain = false; render(); });
       const cancelAct = treeHost.querySelector('[data-action="cancel-act"]');
       if (cancelAct) cancelAct.addEventListener('click', () => { showAddActivity = false; render(); });
+
+      treeHost.querySelectorAll('[data-pick-act-color]').forEach((sw) => {
+        sw.addEventListener('click', () => {
+          selectedActColor = sw.dataset.pickActColor;
+          const colorInput = treeHost.querySelector('[data-form="add-activity"] input[name="actColor"]');
+          if (colorInput) colorInput.value = selectedActColor;
+          treeHost.querySelectorAll('[data-pick-act-color]').forEach((x) => x.classList.toggle('selected', x === sw));
+        });
+      });
 
       const actForm = treeHost.querySelector('[data-form="add-activity"]');
       if (actForm) {
@@ -159,10 +371,11 @@
           if (!name) return;
           const act = store.addActivity({
             name,
+            domainId: actForm.domainId ? (actForm.domainId.value || null) : null,
             trackType: actForm.trackType.value,
             unitMin: Number(actForm.unitMin.value) || 15,
             dailyCapacity: Number(actForm.capacity.value) || 4,
-            color: actForm.actColor.value || '#2F6FEB'
+            color: actForm.actColor.value || selectedActColor
           });
           showAddActivity = false;
           expandedActs.add(act.id);
@@ -170,6 +383,41 @@
         });
       }
 
+      // Edit Domain
+      treeHost.querySelectorAll('[data-edit-domain]').forEach((b) => {
+        b.addEventListener('click', (e) => {
+          e.stopPropagation();
+          editingNode = { kind: 'domain', id: b.dataset.editDomain, name: b.dataset.name };
+          render();
+        });
+      });
+      const edDomForm = treeHost.querySelector('[data-form="edit-domain"]');
+      if (edDomForm) {
+        edDomForm.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const name = edDomForm.name.value.trim();
+          const domId = edDomForm.dataset.domainId;
+          if (!name) return;
+          store.mutate((s) => {
+            const d = (s.domains || []).find((x) => x.id === domId);
+            if (d) d.name = name;
+          }, 'domain:update');
+          editingNode = null;
+        });
+      }
+      treeHost.querySelectorAll('[data-del-domain]').forEach((b) => {
+        b.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const domId = b.dataset.delDomain;
+          if (!confirm('حذف هذا المجال؟ (ستبقى الأنشطة داخله محفوظة ضمن «عام»)')) return;
+          store.mutate((s) => {
+            s.domains = (s.domains || []).filter((d) => d.id !== domId);
+            s.activities.forEach((a) => { if (a.domainId === domId) a.domainId = null; });
+          }, 'domain:delete');
+        });
+      });
+
+      // Toggle Expand
       treeHost.querySelectorAll('[data-toggle-act]').forEach((b) => {
         b.addEventListener('click', (e) => {
           e.stopPropagation();
@@ -178,7 +426,6 @@
           render();
         });
       });
-
       treeHost.querySelectorAll('[data-toggle-branch]').forEach((b) => {
         b.addEventListener('click', (e) => {
           e.stopPropagation();
@@ -188,10 +435,15 @@
         });
       });
 
-      treeHost.querySelectorAll('[data-open-branch]').forEach((b) => {
-        b.addEventListener('click', () => { addingBranchFor = b.dataset.openBranch; render(); });
-      });
+      // Cancel inline forms
+      treeHost.querySelectorAll('[data-action="cancel-edit"]').forEach((b) => b.addEventListener('click', () => { editingNode = null; render(); }));
+      treeHost.querySelectorAll('[data-action="cancel-branch"]').forEach((b) => b.addEventListener('click', () => { addingBranchFor = null; render(); }));
+      treeHost.querySelectorAll('[data-action="cancel-item"]').forEach((b) => b.addEventListener('click', () => { addingItemFor = null; render(); }));
 
+      // Branches CRUD
+      treeHost.querySelectorAll('[data-open-branch]').forEach((b) => {
+        b.addEventListener('click', () => { addingBranchFor = b.dataset.openBranch; addingItemFor = null; render(); });
+      });
       const brForm = treeHost.querySelector('[data-form="add-branch"]');
       if (brForm) {
         brForm.addEventListener('submit', (e) => {
@@ -203,15 +455,61 @@
           if (br) expandedBranches.add(br.id);
         });
       }
+      treeHost.querySelectorAll('[data-edit-branch]').forEach((b) => {
+        b.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const [actId, brId] = b.dataset.editBranch.split('|');
+          editingNode = { kind: 'branch', actId, id: brId, name: b.dataset.name };
+          render();
+        });
+      });
+      const edBrForm = treeHost.querySelector('[data-form="edit-branch"]');
+      if (edBrForm) {
+        edBrForm.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const name = edBrForm.name.value.trim();
+          if (!name) return;
+          const { actId, branchId } = edBrForm.dataset;
+          store.mutate((s) => {
+            const a = s.activities.find((x) => x.id === actId);
+            const br = a && (a.branches || []).find((x) => x.id === branchId);
+            if (br) br.name = name;
+          }, 'branch:update');
+          editingNode = null;
+        });
+      }
+      treeHost.querySelectorAll('[data-toggle-done-branch]').forEach((b) => {
+        b.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const [actId, brId] = b.dataset.toggleDoneBranch.split('|');
+          store.mutate((s) => {
+            const a = s.activities.find((x) => x.id === actId);
+            const br = a && (a.branches || []).find((x) => x.id === brId);
+            if (br) br.done = !br.done;
+          }, 'branch:toggle');
+        });
+      });
+      treeHost.querySelectorAll('[data-del-branch]').forEach((b) => {
+        b.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const [actId, brId] = b.dataset.delBranch.split('|');
+          if (!confirm('حذف هذا الفرع ودروسه؟ (تبقى المربعات الملوّنة محفوظة في السجل)')) return;
+          store.mutate((s) => {
+            const a = s.activities.find((x) => x.id === actId);
+            if (a) a.branches = (a.branches || []).filter((x) => x.id !== brId);
+          }, 'branch:delete');
+        });
+      });
 
+      // Items CRUD
       treeHost.querySelectorAll('[data-open-item]').forEach((b) => {
         b.addEventListener('click', (e) => {
           e.stopPropagation();
           addingItemFor = b.dataset.openItem;
+          addingBranchFor = null;
           render();
         });
       });
-
       const itForm = treeHost.querySelector('[data-form="add-item"]');
       if (itForm) {
         itForm.addEventListener('submit', (e) => {
@@ -223,6 +521,53 @@
           addingItemFor = null;
         });
       }
+      treeHost.querySelectorAll('[data-edit-item]').forEach((b) => {
+        b.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const [actId, brId, itId] = b.dataset.editItem.split('|');
+          editingNode = { kind: 'item', actId, branchId: brId, id: itId, name: b.dataset.name };
+          render();
+        });
+      });
+      const edItForm = treeHost.querySelector('[data-form="edit-item"]');
+      if (edItForm) {
+        edItForm.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const name = edItForm.name.value.trim();
+          if (!name) return;
+          const { actId, branchId, itemId } = edItForm.dataset;
+          store.mutate((s) => {
+            const a = s.activities.find((x) => x.id === actId);
+            const br = a && (a.branches || []).find((x) => x.id === branchId);
+            const it = br && (br.items || []).find((x) => x.id === itemId);
+            if (it) it.name = name;
+          }, 'item:update');
+          editingNode = null;
+        });
+      }
+      treeHost.querySelectorAll('[data-toggle-done-item]').forEach((b) => {
+        b.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const [actId, brId, itId] = b.dataset.toggleDoneItem.split('|');
+          store.mutate((s) => {
+            const a = s.activities.find((x) => x.id === actId);
+            const br = a && (a.branches || []).find((x) => x.id === brId);
+            const it = br && (br.items || []).find((x) => x.id === itId);
+            if (it) it.done = !it.done;
+          }, 'item:toggle');
+        });
+      });
+      treeHost.querySelectorAll('[data-del-item]').forEach((b) => {
+        b.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const [actId, brId, itId] = b.dataset.delItem.split('|');
+          store.mutate((s) => {
+            const a = s.activities.find((x) => x.id === actId);
+            const br = a && (a.branches || []).find((x) => x.id === brId);
+            if (br) br.items = (br.items || []).filter((x) => x.id !== itId);
+          }, 'item:delete');
+        });
+      });
 
       // Hierarchical Spotlight Click Handlers
       treeHost.querySelectorAll('[data-spot-type]').forEach((el) => {
