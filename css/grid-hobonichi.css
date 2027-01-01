@@ -1,21 +1,27 @@
-/* WorkOS — Rolling 7-Day Hobonichi Matrix, Mildliner Marker & Active Brush Bar */
+/* WorkOS — Hand-Ruled Paper Study Tracker Grid (Sharp Edges, Translucent Data-Plot Fills) */
 
 :root {
-  --sq-size: 24px;
-  --sq-gap: 4px;
-  --sq-cols: 4;
+  --table-ink-line: #1E1F24;
+  --table-sub-line: rgba(30, 31, 36, 0.14);
+  --table-paper-guide: rgba(30, 31, 36, 0.05);
 }
 
-/* Active Brush Bar */
+[data-theme="dark"] {
+  --table-ink-line: #D4D5DE;
+  --table-sub-line: rgba(212, 213, 222, 0.14);
+  --table-paper-guide: rgba(255, 255, 255, 0.035);
+}
+
+/* Active Brush Bar — flat, clean, sitting flush on paper */
 .brush-bar {
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  padding: 12px 14px;
+  gap: 8px;
+  padding: 10px 12px;
   background: var(--bg-surface);
   border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-lg);
-  margin-bottom: 14px;
+  border-radius: 12px;
+  margin-bottom: 10px;
 }
 
 .brush-row {
@@ -38,8 +44,8 @@
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  height: 32px;
-  padding: 0 12px;
+  height: 30px;
+  padding: 0 11px;
   border-radius: var(--radius-pill);
   border: 1px solid var(--border-subtle);
   background: var(--bg-canvas);
@@ -48,12 +54,7 @@
   font-size: var(--fs-meta);
   font-weight: var(--fw-medium);
   cursor: pointer;
-  transition:
-    background-color var(--motion-fast),
-    border-color var(--motion-fast),
-    color var(--motion-fast),
-    box-shadow var(--motion-fast),
-    transform var(--motion-fast);
+  transition: background-color var(--motion-fast), border-color var(--motion-fast), color var(--motion-fast), transform var(--motion-fast);
 }
 
 .mode-chip:hover {
@@ -62,22 +63,21 @@
 }
 
 .mode-chip:active {
-  transform: scale(0.97);
+  transform: scale(0.96);
 }
 
 .mode-chip.active {
-  border-color: var(--accent-sage);
-  background: var(--accent-sage-soft);
-  color: var(--accent-sage);
+  border-color: var(--accent-violet);
+  background: var(--accent-violet-soft);
+  color: var(--accent-violet);
   font-weight: var(--fw-semibold);
-  box-shadow: 0 1px 3px rgba(35, 36, 32, 0.06);
 }
 
 .mode-dot {
-  width: 11px;
-  height: 11px;
-  border-radius: 3px;
-  border: 1px solid rgba(35, 36, 32, 0.16);
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  border: 1px solid rgba(24, 24, 27, 0.25);
   flex-shrink: 0;
 }
 
@@ -92,15 +92,14 @@
   width: auto;
   min-width: 120px;
   max-width: 175px;
-  height: 32px;
+  height: 30px;
   padding: 0 10px;
   border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-sm);
+  border-radius: 8px;
   background: var(--bg-canvas);
   color: var(--text-primary);
   font-family: var(--font-ui);
   font-size: var(--fs-meta);
-  transition: border-color var(--motion-fast), background-color var(--motion-fast);
 }
 
 .brush-select:focus {
@@ -114,7 +113,7 @@
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  height: 32px;
+  height: 30px;
   padding: 0 10px;
   border-radius: var(--radius-pill);
   border: 1px solid var(--border-subtle);
@@ -124,11 +123,7 @@
   font-size: var(--fs-meta);
   font-weight: var(--fw-medium);
   cursor: pointer;
-  transition:
-    background-color var(--motion-fast),
-    border-color var(--motion-fast),
-    color var(--motion-fast),
-    transform var(--motion-fast);
+  transition: background-color var(--motion-fast), border-color var(--motion-fast), color var(--motion-fast);
 }
 
 .brush-tool-btn:hover {
@@ -137,9 +132,9 @@
 }
 
 .brush-tool-btn.active {
-  background: var(--accent-terracotta-soft);
-  border-color: color-mix(in srgb, var(--accent-terracotta) 42%, transparent);
-  color: var(--accent-terracotta);
+  background: var(--accent-violet-soft);
+  border-color: color-mix(in srgb, var(--accent-violet) 48%, transparent);
+  color: var(--accent-violet);
   font-weight: var(--fw-semibold);
 }
 
@@ -157,7 +152,6 @@
   gap: 5px;
 }
 
-/* Spotlight Active Indicator */
 .spotlight-pill {
   display: inline-flex;
   align-items: center;
@@ -165,17 +159,12 @@
   height: 28px;
   padding: 0 10px;
   border-radius: var(--radius-pill);
-  background: var(--accent-sage-soft);
-  color: var(--accent-sage);
+  background: var(--accent-violet-soft);
+  color: var(--accent-violet);
   font-size: var(--fs-meta);
   font-weight: var(--fw-medium);
-  border: 1px solid color-mix(in srgb, var(--accent-sage) 28%, transparent);
+  border: 1px solid color-mix(in srgb, var(--accent-violet) 28%, transparent);
   cursor: pointer;
-  transition: background-color var(--motion-fast);
-}
-
-.spotlight-pill:hover {
-  background: color-mix(in srgb, var(--accent-sage-soft) 80%, var(--accent-sage) 12%);
 }
 
 /* Grid Navigation Toolbar */
@@ -185,7 +174,7 @@
   justify-content: space-between;
   gap: 10px;
   flex-wrap: wrap;
-  margin-bottom: 10px;
+  margin-bottom: 8px;
   padding: 0 2px;
 }
 
@@ -199,6 +188,8 @@
   font-size: var(--fs-table);
   color: var(--text-secondary);
   padding: 0 8px;
+  direction: ltr;
+  unicode-bidi: isolate;
 }
 
 .grid-hint {
@@ -206,82 +197,110 @@
   color: var(--text-muted);
 }
 
-/* Hobonichi Rolling 7-Day Matrix */
+/* Paper Sheet Surface — Sharp Ruled Grid drawn directly on the desk paper */
 .grid-card {
-  background: var(--bg-surface);
-  border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-lg);
+  width: 100%;
+  background-color: var(--bg-canvas);
+  background-image: linear-gradient(to right, var(--table-paper-guide) 1px, transparent 1px);
+  background-size: 40px 100%;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
   overflow-x: auto;
-  box-shadow: var(--shadow-card);
+  padding: 0;
 }
 
 .hobo-table {
   width: 100%;
-  min-width: 780px;
+  min-width: 720px;
   border-collapse: collapse;
-  table-layout: auto;
+  table-layout: fixed;
+  border: 1.5px solid var(--table-ink-line);
+  background: transparent;
 }
 
 .hobo-table th,
 .hobo-table td {
-  border-bottom: 1px solid var(--border-subtle);
-  border-inline-end: 1px solid var(--border-subtle);
-  padding: 12px 8px;
+  border: 1.5px solid var(--table-ink-line);
+  padding: 0;
   vertical-align: middle;
+  background: transparent;
 }
 
-.hobo-table tbody tr:last-child td {
-  border-bottom: none;
-}
-
-.hobo-table th:last-child,
-.hobo-table td:last-child {
-  border-inline-end: none;
-}
-
+/* Header Row */
 .hobo-table thead th {
-  background: color-mix(in srgb, var(--bg-sidebar) 65%, var(--bg-surface));
-  font-weight: var(--fw-medium);
-  font-size: var(--fs-meta);
-  color: var(--text-secondary);
-  padding: 10px 6px;
-  border-bottom: 1px solid var(--border-strong);
+  font-weight: var(--fw-semibold);
+  font-size: 0.88rem;
+  color: var(--text-primary);
   text-align: center;
+  padding: 8px 4px;
+  border-bottom: 1.5px solid var(--table-ink-line);
+  background: transparent;
   white-space: nowrap;
 }
 
 .hobo-table thead th.col-activity {
+  width: 148px;
   text-align: start;
-  min-width: 170px;
-  padding-inline-start: 14px;
+  padding: 6px 10px;
+  vertical-align: middle;
 }
 
 .hobo-table thead th.col-summary {
-  min-width: 90px;
+  width: 82px;
+  font-size: 0.8rem;
+  letter-spacing: 0.01em;
 }
 
 .hobo-table thead th.col-today {
-  background: color-mix(in srgb, var(--accent-terracotta-soft) 65%, var(--bg-surface));
-  border-bottom-color: var(--accent-terracotta);
+  background: color-mix(in srgb, var(--accent-violet-soft) 68%, transparent);
+  color: var(--accent-violet);
 }
 
 .hobo-table td.col-today {
-  background: color-mix(in srgb, var(--accent-terracotta-soft) 24%, transparent);
+  background: color-mix(in srgb, var(--accent-violet-soft) 24%, transparent);
+}
+
+/* Corner Legend (• تعلّم / • تطبيق / • مراجعة like My Study Tracker) */
+.corner-legend {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 0.7rem;
+  font-weight: var(--fw-semibold);
+  line-height: 1.25;
+}
+
+.corner-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.corner-legend-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  flex-shrink: 0;
 }
 
 .hobo-day-head {
   display: inline-flex;
   flex-direction: column;
   align-items: center;
+  justify-content: center;
   gap: 2px;
   cursor: pointer;
-  padding: 4px 10px;
-  border-radius: var(--radius-sm);
+  padding: 2px 6px;
+  border-radius: 0;
   border: none;
   background: transparent;
   color: inherit;
   font-family: var(--font-ui);
-  transition: background-color var(--motion-fast);
+  width: 100%;
 }
 
 .hobo-day-head:hover {
@@ -289,76 +308,66 @@
 }
 
 .hobo-day-head.is-today {
-  color: var(--accent-terracotta);
-  font-weight: var(--fw-semibold);
+  color: var(--accent-violet);
+  font-weight: var(--fw-bold);
 }
 
 .hobo-day-num {
-  font-size: var(--fs-table);
+  font-size: 0.86rem;
   display: inline-flex;
   align-items: center;
   gap: 4px;
+  direction: ltr;
 }
 
 .today-dot {
   width: 5px;
   height: 5px;
   border-radius: 50%;
-  background: var(--accent-terracotta);
+  background: var(--accent-violet);
   display: inline-block;
 }
 
-/* Activity Row */
-.hobo-row {
-  transition: background-color var(--motion-fast);
-}
-
-.hobo-row:hover td.hobo-act-cell {
-  background: color-mix(in srgb, var(--bg-sidebar) 35%, transparent);
-}
-
+/* Activity Column (Ruled sharp label cell) */
 .hobo-row.is-dimmed .hobo-act-cell {
-  opacity: 0.42;
+  opacity: 0.36;
 }
 
 .hobo-act-cell {
-  padding: 10px 12px !important;
-  min-width: 170px;
+  padding: 6px 10px !important;
   vertical-align: middle !important;
-  transition: opacity var(--motion-fast), background-color var(--motion-fast);
+  transition: opacity var(--motion-fast);
 }
 
 .hobo-act-btn {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 7px;
   width: 100%;
   border: none;
   background: transparent;
   color: var(--text-primary);
   font-family: var(--font-ui);
-  font-size: var(--fs-table);
-  font-weight: var(--fw-semibold);
+  font-size: 0.92rem;
+  font-weight: var(--fw-bold);
   text-align: start;
-  padding: 4px 6px;
-  border-radius: var(--radius-sm);
+  padding: 2px 0;
+  border-radius: 0;
   cursor: pointer;
-  transition: background-color var(--motion-fast), color var(--motion-fast);
 }
 
 .hobo-act-btn:hover {
-  background: var(--bg-hover);
+  color: var(--accent-violet);
 }
 
 .hobo-act-btn.active-spot {
-  background: var(--accent-sage-soft);
-  color: var(--accent-sage);
+  color: var(--accent-violet);
 }
 
 .hobo-act-swatch {
-  width: 4px;
+  width: 3px;
   height: 18px;
-  border-radius: 3px;
+  border-radius: 0;
   flex-shrink: 0;
 }
 
@@ -367,18 +376,24 @@
   align-items: center;
   justify-content: space-between;
   gap: 6px;
-  padding: 2px 6px 0;
-  font-size: 0.7rem;
+  margin-top: 2px;
+  font-size: 0.68rem;
   color: var(--text-muted);
 }
 
-/* Strict Uniform 1:1 Squares Matrix */
+/* Seamless Inner Ruled Sub-Grid filling the entire day cell edge-to-edge */
+.sq-cell {
+  padding: 0 !important;
+  vertical-align: stretch !important;
+}
+
 .sq-grid {
   display: grid;
-  grid-template-columns: repeat(var(--sq-cols), var(--sq-size));
-  gap: var(--sq-gap);
-  justify-content: center;
-  align-content: center;
+  grid-template-columns: repeat(var(--sq-cols, 4), minmax(0, 1fr));
+  gap: 0;
+  width: 100%;
+  height: 100%;
+  min-height: 68px;
   touch-action: none;
   user-select: none;
   -webkit-user-select: none;
@@ -386,123 +401,115 @@
 
 .sq {
   position: relative;
-  width: var(--sq-size);
-  height: var(--sq-size);
-  aspect-ratio: 1 / 1;
-  border-radius: var(--radius-xs);
-  border: 1px solid var(--border-subtle);
-  background: color-mix(in srgb, var(--bg-canvas) 65%, transparent);
+  width: 100%;
+  height: 100%;
+  min-height: 28px;
+  border-radius: 0;
+  border: 0;
+  border-inline-end: 1px solid var(--table-sub-line);
+  border-bottom: 1px solid var(--table-sub-line);
+  background: transparent;
   cursor: pointer;
   padding: 0;
   transition:
+    background-color 110ms var(--ease-out),
     opacity var(--motion-fast),
-    border-color var(--motion-fast),
-    box-shadow var(--motion-fast),
-    transform 120ms var(--ease-out);
+    box-shadow var(--motion-fast);
+}
+
+.sq:nth-child(4n) {
+  border-inline-end: none;
 }
 
 .sq:hover {
-  border-color: var(--border-strong);
-  transform: scale(1.06);
-}
-
-.sq:active {
-  transform: scale(0.92);
+  background: color-mix(in srgb, var(--accent-violet) 10%, transparent);
 }
 
 .sq.is-extra {
-  border-style: dashed;
-  opacity: 0.78;
+  background-image: repeating-linear-gradient(
+    -45deg,
+    transparent,
+    transparent 4px,
+    var(--table-sub-line) 4px,
+    var(--table-sub-line) 5px
+  );
 }
 
-/* Flat Fill (Touch / Mouse) */
+/* Translucent Sharp-Edged Data-Plot Fill (inspired directly by Perceptions of Probability chart) */
 .sq.filled {
-  --sq-ink: var(--marker-blue);
-  background: var(--sq-ink);
-  border-color: color-mix(in srgb, var(--sq-ink) 75%, #232420);
-  animation: sqFlatPop 140ms var(--ease-out);
+  --sq-ink: var(--marker-lavender);
+  background: color-mix(in srgb, var(--sq-ink) 38%, transparent);
+  box-shadow: inset 0 0 0 1.25px color-mix(in srgb, var(--sq-ink) 92%, #000000);
+  animation: sqPlotIn 130ms var(--ease-out);
 }
 
-@keyframes sqFlatPop {
-  from { transform: scale(0.9); opacity: 0.7; }
-  to { transform: scale(1); opacity: 1; }
+[data-theme="dark"] .sq.filled {
+  background: color-mix(in srgb, var(--sq-ink) 42%, transparent);
+  box-shadow: inset 0 0 0 1.25px color-mix(in srgb, var(--sq-ink) 96%, #FFFFFF);
 }
 
-/* Authentic Mildliner Highlighter Marker Effect (Stylus / Pen) */
+@keyframes sqPlotIn {
+  from { opacity: 0.35; }
+  to { opacity: 1; }
+}
+
+/* Pen / Stylus Marker Stroke: translucent band + crisp median ink line (chart aesthetic) */
 .sq.filled.is-marker {
-  background: transparent;
-  border-color: transparent;
-  border-radius: 3px 6px 4px 2px;
-  overflow: visible;
-  animation: sqMarkerSweep 180ms var(--ease-out);
+  background: color-mix(in srgb, var(--sq-ink) 34%, transparent);
+  box-shadow:
+    inset 0 0 0 1.35px color-mix(in srgb, var(--sq-ink) 95%, #000000),
+    inset 0 -3px 0 color-mix(in srgb, var(--sq-ink) 26%, transparent);
 }
 
 .sq.filled.is-marker::after {
   content: '';
   position: absolute;
-  inset: 0 -1.5px;
-  border-radius: 3px 6px 4px 2px;
-  background: linear-gradient(
-    96deg,
-    color-mix(in srgb, var(--sq-ink) 58%, transparent) 0%,
-    color-mix(in srgb, var(--sq-ink) 78%, transparent) 14%,
-    color-mix(in srgb, var(--sq-ink) 66%, transparent) 52%,
-    color-mix(in srgb, var(--sq-ink) 80%, transparent) 88%,
-    color-mix(in srgb, var(--sq-ink) 54%, transparent) 100%
-  );
-  box-shadow:
-    inset 0 2px 0 color-mix(in srgb, var(--sq-ink) 35%, transparent),
-    inset 0 -2px 0 color-mix(in srgb, var(--sq-ink) 40%, transparent);
-  mix-blend-mode: var(--marker-blend);
-  transform: rotate(-1.6deg) skewX(-3deg);
+  top: 2px;
+  bottom: 2px;
+  left: 50%;
+  width: 1.5px;
+  transform: translateX(-50%);
+  background: color-mix(in srgb, var(--sq-ink) 90%, #111111);
+  opacity: 0.72;
   pointer-events: none;
-  z-index: 1;
 }
 
-@keyframes sqMarkerSweep {
-  from {
-    clip-path: inset(0 0 0 100%);
-    opacity: 0.6;
-  }
-  to {
-    clip-path: inset(0 0 0 0);
-    opacity: 1;
-  }
+[data-theme="dark"] .sq.filled.is-marker::after {
+  background: #FFFFFF;
+  opacity: 0.6;
 }
 
-/* Note indicator dot on square */
+/* Note indicator dot */
 .sq.has-note::before {
   content: '';
   position: absolute;
-  top: 2px;
-  inset-inline-end: 2px;
+  top: 3px;
+  inset-inline-end: 3px;
   width: 5px;
   height: 5px;
   border-radius: 50%;
   background: var(--text-primary);
-  box-shadow: 0 0 0 1.5px var(--bg-surface);
   z-index: 3;
 }
 
-/* Note mode cursor hint */
 .hobo-table.note-mode .sq.filled {
   cursor: help;
 }
 
 .hobo-table.note-mode .sq.filled:hover {
-  box-shadow: 0 0 0 2px var(--accent-terracotta);
+  box-shadow: inset 0 0 0 2px var(--accent-violet);
 }
 
-/* Hierarchical Spotlight Highlighting */
+/* Spotlight Highlighting */
 .hobo-table.spotlight-active .sq {
   opacity: 0.14;
-  filter: grayscale(0.55);
+  filter: grayscale(0.5);
 }
 
 .hobo-table.spotlight-active .sq.spot-match {
   opacity: 1;
   filter: none;
-  box-shadow: 0 0 0 2px var(--accent-sage);
+  box-shadow: inset 0 0 0 2px var(--accent-violet);
   z-index: 2;
 }
 
@@ -511,12 +518,12 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 5px;
-  min-height: var(--sq-size);
+  gap: 4px;
+  min-height: 58px;
 }
 
 .counter-val {
-  min-width: 26px;
+  min-width: 24px;
   text-align: center;
   font-size: var(--fs-table);
   font-weight: var(--fw-semibold);
@@ -525,57 +532,50 @@
 .binary-box {
   width: 26px;
   height: 26px;
-  border-radius: var(--radius-sm);
-  border: 1.5px solid var(--border-strong);
-  background: var(--bg-canvas);
-  color: var(--accent-text);
+  border-radius: 0;
+  border: 1.5px solid var(--table-ink-line);
+  background: transparent;
+  color: #FFFFFF;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
   padding: 0;
-  transition:
-    background-color var(--motion-fast),
-    border-color var(--motion-fast),
-    transform var(--motion-fast);
-}
-
-.binary-box:hover {
-  border-color: var(--accent-sage);
-}
-
-.binary-box:active {
-  transform: scale(0.92);
 }
 
 .binary-box.done {
-  background: var(--accent-sage);
-  border-color: var(--accent-sage);
+  background: var(--accent-violet);
+  border-color: var(--accent-violet);
 }
 
-/* Side Summary Column */
+/* Summary Column */
 .hobo-summary-cell {
   text-align: center;
   vertical-align: middle !important;
   font-size: var(--fs-meta);
   color: var(--text-secondary);
   white-space: nowrap;
-  padding-inline: 10px !important;
+  padding: 6px 4px !important;
 }
 
 .summary-total {
   color: var(--text-primary);
-  font-weight: var(--fw-semibold);
-  font-size: var(--fs-table);
+  font-weight: var(--fw-bold);
+  font-size: 0.9rem;
+  direction: rtl;
+  unicode-bidi: isolate;
 }
 
 @media (max-width: 720px) {
-  :root {
-    --sq-size: 22px;
-    --sq-gap: 3px;
-  }
-
   .grid-hint {
     display: none;
+  }
+
+  .hobo-table thead th.col-activity {
+    width: 112px;
+  }
+
+  .hobo-table thead th.col-summary {
+    width: 64px;
   }
 }

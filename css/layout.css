@@ -1,4 +1,9 @@
-/* WorkOS — Floating Dual-Card Collapsible Sidebar & Workspace Shell */
+/* WorkOS — Floating Dual-Card Collapsible Sidebar (Spring Sync) & Full-Bleed Workspace */
+:root {
+  --motion-spring: 420ms cubic-bezier(0.34, 1.32, 0.64, 1);
+  --dominant-art-color: var(--accent-violet);
+}
+
 html,
 body {
   margin: 0;
@@ -10,7 +15,7 @@ body {
 }
 
 .app-shell {
-  --sidebar-w: 276px;
+  --sidebar-w: 272px;
   display: grid;
   grid-template-columns: var(--sidebar-w) minmax(0, 1fr);
   height: 100dvh;
@@ -18,15 +23,15 @@ body {
   position: relative;
   z-index: 1;
   background: var(--bg-canvas);
-  transition: grid-template-columns var(--motion-slow);
+  transition: grid-template-columns var(--motion-spring);
 }
 
-/* Collapsed Desktop Floating Icon Rail */
+/* Collapsed Desktop Floating Rail */
 .app-shell.sidebar-collapsed {
   --sidebar-w: 84px;
 }
 
-/* Transparent Outer Sidebar Column holding two detached floating cards */
+/* Outer Sidebar Column holding two detached floating cards with 14px gap */
 .sidebar {
   background: transparent;
   border: none;
@@ -36,12 +41,11 @@ body {
   gap: 14px;
   min-width: 0;
   min-height: 0;
-  overflow: hidden;
+  overflow: visible;
   position: relative;
-  z-index: 2;
+  z-index: 10;
 }
 
-/* Host container filled by sidebar.js */
 .sidebar-scroll {
   flex: 1;
   min-height: 0;
@@ -52,19 +56,34 @@ body {
   padding: 0;
 }
 
-/* Detached Top Floating Card (Artistic Today Panel) */
+/* Detached Top Floating Card (1:1 Art Panel -> Dominant Solid Color Block on Collapse) */
 .sidebar-top-card {
+  position: relative;
   background: var(--bg-sidebar);
   border: 1px solid var(--sidebar-card-border);
   border-radius: 22px;
   box-shadow: var(--shadow-float-panel);
   overflow: hidden;
   flex-shrink: 0;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  transform-origin: center top;
   transition:
-    background-color var(--motion-normal),
+    aspect-ratio var(--motion-spring),
+    height var(--motion-spring),
+    border-radius var(--motion-spring),
+    background-color 320ms var(--ease-out),
     border-color var(--motion-normal),
     box-shadow var(--motion-normal),
-    border-radius var(--motion-slow);
+    transform var(--motion-spring);
+}
+
+.sidebar-top-expanded {
+  width: 100%;
+  height: 100%;
+  opacity: 1;
+  transform: scale(1);
+  transition: opacity 220ms var(--ease-out), transform var(--motion-spring);
 }
 
 /* Detached Bottom Floating Tall Card (Activities Tree + Violet CTA) */
@@ -78,10 +97,13 @@ body {
   display: flex;
   flex-direction: column;
   overflow: hidden;
+  transform-origin: center top;
   transition:
     background-color var(--motion-normal),
     border-color var(--motion-normal),
-    box-shadow var(--motion-normal);
+    border-radius var(--motion-spring),
+    box-shadow var(--motion-normal),
+    transform var(--motion-spring);
 }
 
 .sidebar-main-scroll {
@@ -95,7 +117,6 @@ body {
   gap: 6px;
 }
 
-/* Bottom Violet CTA Pill inside the tall floating card (mirrors Support button) */
 .sidebar-cta-wrap {
   padding: 10px 14px 14px;
   flex-shrink: 0;
@@ -119,7 +140,7 @@ body {
   box-shadow: 0 6px 18px color-mix(in srgb, var(--accent-violet) 30%, transparent);
   transition:
     background-color var(--motion-fast),
-    transform var(--motion-fast),
+    transform var(--motion-spring),
     box-shadow var(--motion-fast);
 }
 
@@ -130,10 +151,10 @@ body {
 }
 
 .sidebar-cta-btn:active {
-  transform: scale(0.98);
+  transform: scale(0.96);
 }
 
-/* Rail Mode Containers (shown only when collapsed) */
+/* Collapsed State: Synchronized Spring Collapse */
 .sidebar-rail-top,
 .sidebar-rail-main {
   display: none;
@@ -141,20 +162,57 @@ body {
   align-items: center;
 }
 
-.app-shell.sidebar-collapsed .sidebar-top-expanded,
-.app-shell.sidebar-collapsed .sidebar-main-scroll,
-.app-shell.sidebar-collapsed .sidebar-cta-wrap {
-  display: none;
+/* Top detached card becomes pure solid dominant-color block with ZERO image or text */
+.app-shell.sidebar-collapsed .sidebar-top-card {
+  aspect-ratio: auto;
+  height: 56px;
+  border-radius: 18px;
+  background: var(--dominant-art-color, var(--accent-violet));
+  border-color: rgba(255, 255, 255, 0.14);
+  box-shadow: 0 8px 22px color-mix(in srgb, var(--dominant-art-color, var(--accent-violet)) 38%, transparent);
+  transform: scale(1);
 }
 
-.app-shell.sidebar-collapsed .sidebar-top-card {
-  border-radius: 20px;
+.app-shell.sidebar-collapsed .sidebar-top-expanded {
+  opacity: 0;
+  transform: scale(0.82);
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
 }
 
 .app-shell.sidebar-collapsed .sidebar-rail-top {
   display: flex;
-  padding: 8px;
+  position: absolute;
+  inset: 0;
+  padding: 0;
   justify-content: center;
+  align-items: center;
+}
+
+.rail-solid-expand {
+  width: 100%;
+  height: 100%;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  padding: 0;
+  display: block;
+}
+
+.rail-solid-expand:focus-visible {
+  outline: 2px solid #FFFFFF;
+  outline-offset: -4px;
+  border-radius: 16px;
+}
+
+.app-shell.sidebar-collapsed .sidebar-main-card {
+  border-radius: 20px;
+}
+
+.app-shell.sidebar-collapsed .sidebar-main-scroll,
+.app-shell.sidebar-collapsed .sidebar-cta-wrap {
+  display: none;
 }
 
 .app-shell.sidebar-collapsed .sidebar-rail-main {
@@ -164,35 +222,6 @@ body {
   width: 100%;
   padding: 12px 0 12px;
   gap: 8px;
-}
-
-.rail-avatar-btn {
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
-  border: 2px solid color-mix(in srgb, var(--accent-violet) 35%, transparent);
-  background: var(--accent-violet-soft);
-  color: var(--accent-violet);
-  padding: 0;
-  overflow: hidden;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  transition: transform var(--motion-fast), border-color var(--motion-fast);
-}
-
-.rail-avatar-btn:hover {
-  transform: scale(1.06);
-  border-color: var(--accent-violet);
-}
-
-.rail-avatar-btn img,
-.rail-avatar-btn video {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
 }
 
 .rail-items-scroll {
@@ -224,12 +253,13 @@ body {
   transition:
     background-color var(--motion-fast),
     color var(--motion-fast),
-    transform var(--motion-fast);
+    transform var(--motion-spring);
 }
 
 .rail-dot-btn:hover {
   background: var(--bg-hover);
   color: var(--text-primary);
+  transform: scale(1.06);
 }
 
 .rail-dot-btn.active {
@@ -237,7 +267,6 @@ body {
   color: var(--accent-violet);
 }
 
-/* Outer Vertical Violet Accent Bar on Active Rail Item */
 .rail-dot-btn.active::before {
   content: "";
   position: absolute;
@@ -269,15 +298,15 @@ body {
   cursor: pointer;
   flex-shrink: 0;
   box-shadow: 0 6px 16px color-mix(in srgb, var(--accent-violet) 34%, transparent);
-  transition: background-color var(--motion-fast), transform var(--motion-fast);
+  transition: background-color var(--motion-fast), transform var(--motion-spring);
 }
 
 .rail-cta-btn:hover {
   background: var(--accent-violet-hover);
-  transform: scale(1.05);
+  transform: scale(1.08);
 }
 
-/* Hierarchical Tree Styling inside Floating Main Card */
+/* Hierarchical Tree Styling */
 .tree-header {
   display: flex;
   align-items: center;
@@ -309,7 +338,6 @@ body {
   color: var(--text-muted);
   font-size: 0.72rem;
   font-weight: var(--fw-semibold);
-  letter-spacing: 0.01em;
 }
 
 .tree-domain-head:hover .tree-row-actions {
@@ -337,9 +365,7 @@ body {
   border-radius: 11px;
   border: none;
   color: var(--text-secondary);
-  transition:
-    background-color var(--motion-fast),
-    color var(--motion-fast);
+  transition: background-color var(--motion-fast), color var(--motion-fast);
   position: relative;
 }
 
@@ -348,7 +374,6 @@ body {
   color: var(--text-primary);
 }
 
-/* Active Row — Soft Lavender/Plum Fill + Outer Violet Stripe */
 .tree-row.active-spot {
   background: var(--accent-violet-soft);
   color: var(--text-primary);
@@ -452,7 +477,6 @@ body {
   }
 }
 
-/* Hairline Indented Guide Lines */
 .tree-branches {
   margin-inline-start: 16px;
   padding-inline-start: 10px;
@@ -497,7 +521,6 @@ body {
   color: var(--text-primary);
 }
 
-/* Inline Add/Edit Forms */
 .inline-add-form {
   display: flex;
   flex-direction: column;
@@ -542,7 +565,7 @@ body {
   transform: scale(1.1);
 }
 
-/* Workspace Area */
+/* Workspace Area — Full-bleed paper canvas for the grid */
 .workspace {
   display: flex;
   flex-direction: column;
@@ -552,12 +575,12 @@ body {
 }
 
 .topbar {
-  height: 62px;
+  height: 60px;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: 0 22px 0 22px;
+  padding: 0 20px;
   border-bottom: 1px solid var(--border-subtle);
   flex-shrink: 0;
   background: var(--bg-canvas);
@@ -584,16 +607,16 @@ body {
   flex: 1;
   overflow-y: auto;
   overflow-x: auto;
-  padding: 22px 24px 36px;
+  padding: 16px 18px 28px;
 }
 
 .content-container {
   width: 100%;
-  max-width: 1260px;
-  margin: 0 auto;
+  max-width: none;
+  margin: 0;
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: 14px;
 }
 
 /* Side-Peek Drawer */
@@ -613,9 +636,7 @@ body {
   transform: translateX(-115%);
   opacity: 0;
   pointer-events: none;
-  transition:
-    transform var(--motion-slow),
-    opacity var(--motion-normal);
+  transition: transform var(--motion-spring), opacity var(--motion-normal);
 }
 
 html[dir="ltr"] .side-peek {
@@ -693,11 +714,11 @@ html[dir="ltr"] .side-peek {
     top: 0;
     inset-inline-start: 0;
     bottom: 0;
-    width: min(300px, 86vw);
+    width: min(296px, 86vw);
     z-index: 60;
     padding: 12px;
     transform: translateX(0);
-    transition: transform var(--motion-slow), opacity var(--motion-fast);
+    transition: transform var(--motion-spring), opacity var(--motion-fast);
   }
 
   .app-shell.sidebar-collapsed .sidebar {
@@ -710,12 +731,24 @@ html[dir="ltr"] .side-peek {
     transform: translateX(-100%);
   }
 
+  .app-shell.sidebar-collapsed .sidebar-top-card {
+    aspect-ratio: 1 / 1;
+    height: auto;
+    background: var(--bg-sidebar);
+  }
+
+  .app-shell.sidebar-collapsed .sidebar-top-expanded {
+    opacity: 1;
+    transform: scale(1);
+    pointer-events: auto;
+    position: relative;
+  }
+
   .app-shell.sidebar-collapsed .sidebar-rail-top,
   .app-shell.sidebar-collapsed .sidebar-rail-main {
     display: none;
   }
 
-  .app-shell.sidebar-collapsed .sidebar-top-expanded,
   .app-shell.sidebar-collapsed .sidebar-main-scroll,
   .app-shell.sidebar-collapsed .sidebar-cta-wrap {
     display: flex;
@@ -727,7 +760,7 @@ html[dir="ltr"] .side-peek {
   }
 
   .main-scroll {
-    padding: 16px 12px 28px;
+    padding: 12px 10px 24px;
   }
 
   .nav-tab span.tab-label {
