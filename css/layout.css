@@ -15,24 +15,20 @@ body {
 }
 
 .app-shell {
-  --sidebar-w: 272px;
-  display: grid;
-  grid-template-columns: var(--sidebar-w) minmax(0, 1fr);
+  display: flex;
+  flex-direction: row;
   height: 100dvh;
   width: 100%;
   position: relative;
   z-index: 1;
   background: var(--bg-canvas);
-  transition: grid-template-columns var(--motion-spring);
-}
-
-/* Collapsed Desktop Floating Rail */
-.app-shell.sidebar-collapsed {
-  --sidebar-w: 84px;
+  overflow: hidden;
 }
 
 /* Outer Sidebar Column holding two detached floating cards with 14px gap */
 .sidebar {
+  width: 272px;
+  flex: 0 0 272px;
   background: transparent;
   border: none;
   padding: 14px;
@@ -41,9 +37,22 @@ body {
   gap: 14px;
   min-width: 0;
   min-height: 0;
-  overflow: visible;
+  overflow: hidden;
   position: relative;
   z-index: 10;
+  will-change: width, flex-basis;
+  transition:
+    width var(--motion-spring),
+    flex-basis var(--motion-spring),
+    padding var(--motion-spring),
+    transform var(--motion-spring);
+}
+
+/* Collapsed Desktop / Tablet Floating Rail */
+.app-shell.sidebar-collapsed .sidebar {
+  width: 84px;
+  flex: 0 0 84px;
+  padding: 14px 12px;
 }
 
 .sidebar-scroll {
@@ -56,7 +65,7 @@ body {
   padding: 0;
 }
 
-/* Detached Top Floating Card (1:1 Art Panel -> Dominant Solid Color Block on Collapse) */
+/* Detached Top Floating Card (244x244 = exact 1:1 Art Panel -> 60x56 Solid Dominant Color Block) */
 .sidebar-top-card {
   position: relative;
   background: var(--bg-sidebar);
@@ -66,10 +75,10 @@ body {
   overflow: hidden;
   flex-shrink: 0;
   width: 100%;
-  aspect-ratio: 1 / 1;
+  height: 244px;
   transform-origin: center top;
+  will-change: height, border-radius, background-color;
   transition:
-    aspect-ratio var(--motion-spring),
     height var(--motion-spring),
     border-radius var(--motion-spring),
     background-color 320ms var(--ease-out),
@@ -164,7 +173,6 @@ body {
 
 /* Top detached card becomes pure solid dominant-color block with ZERO image or text */
 .app-shell.sidebar-collapsed .sidebar-top-card {
-  aspect-ratio: auto;
   height: 56px;
   border-radius: 18px;
   background: var(--dominant-art-color, var(--accent-violet));
@@ -567,6 +575,7 @@ body {
 
 /* Workspace Area — Full-bleed paper canvas for the grid */
 .workspace {
+  flex: 1 1 auto;
   display: flex;
   flex-direction: column;
   min-width: 0;
@@ -703,10 +712,9 @@ html[dir="ltr"] .side-peek {
 }
 
 /* Mobile Floating Drawer Behavior */
-@media (max-width: 860px) {
-  .app-shell,
-  .app-shell.sidebar-collapsed {
-    grid-template-columns: minmax(0, 1fr);
+@media (max-width: 640px) {
+  .app-shell {
+    display: block;
   }
 
   .sidebar {
@@ -732,8 +740,7 @@ html[dir="ltr"] .side-peek {
   }
 
   .app-shell.sidebar-collapsed .sidebar-top-card {
-    aspect-ratio: 1 / 1;
-    height: auto;
+    height: 244px;
     background: var(--bg-sidebar);
   }
 
