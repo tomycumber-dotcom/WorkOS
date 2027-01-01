@@ -1,7 +1,7 @@
 /**
- * WorkOS v2.0 — Complete Settings View
- * Independent Font Pickers, Dynamic Session Modes Manager, Stickers Controls,
- * JSON Export/Import, and Optional Non-Destructive learn-os-v24 Migration.
+ * WorkOS — Complete Settings View
+ * Independent Font Pickers, Dynamic Session Modes Manager (Mildliner defaults),
+ * Botanical Ink Stamps Controls, JSON Export/Import, and Optional learn-os-v24 Migration.
  */
 (function (global) {
   function esc(str) {
@@ -15,20 +15,21 @@
   function createSettingsView(container, store, stickersLayer) {
     const fonts = global.WorkOSFonts;
     const Migrate = global.WorkOSMigrateV24;
-    const icon = global.WorkOSIcons.icon;
+    const icon = () => global.WorkOSIcons.icon;
     let statusMsg = '';
 
     function render() {
+      const ico = icon();
       const state = store.getState();
-      const curFonts = state.settings.fonts || { headingId: 'amiri', uiId: 'readex', monoId: 'jetbrains' };
+      const curFonts = state.settings.fonts || { headingId: 'readex', uiId: 'readex', monoId: 'jetbrains' };
       const hasLegacy = Migrate && Migrate.detectLegacyInStorage();
 
-      const modesHtml = state.modes.map((m) => `
+      const modesHtml = (state.modes || []).map((m) => `
         <div class="mode-mgmt-row">
-          <input type="color" data-mode-color="${esc(m.id)}" value="${esc(m.color)}" style="width:28px; height:28px; border:1px solid var(--border-hairline); border-radius:6px; padding:1px;" />
-          <input class="input-bare" data-mode-name="${esc(m.id)}" value="${esc(m.name)}" style="flex:1;" />
-          <button type="button" class="btn" data-mode-hide="${esc(m.id)}">${m.hidden ? 'إظهار' : 'إخفاء'}</button>
-          <button type="button" class="icon-btn" data-mode-del="${esc(m.id)}" title="حذف">${icon('close', 'sm')}</button>
+          <input type="color" data-mode-color="${esc(m.id)}" value="${esc(m.color)}" style="width:30px; height:30px; border:1px solid var(--border-subtle); border-radius:8px; padding:2px; background:var(--bg-canvas); cursor:pointer;" />
+          <input class="input" data-mode-name="${esc(m.id)}" value="${esc(m.name)}" style="flex:1; padding:6px 10px;" />
+          <button type="button" class="btn btn-sm" data-mode-hide="${esc(m.id)}">${m.hidden ? 'إظهار' : 'إخفاء'}</button>
+          <button type="button" class="icon-btn" data-mode-del="${esc(m.id)}" title="حذف">${ico('trash', 'sm')}</button>
         </div>
       `).join('');
 
@@ -38,24 +39,24 @@
 
       container.innerHTML = `
         <div class="settings-stack">
-          ${statusMsg ? `<div class="paper-card compact" style="border-color:var(--accent); color:var(--accent);">${esc(statusMsg)}</div>` : ''}
+          ${statusMsg ? `<div class="paper-card compact" style="border-color:var(--accent-sage); background:var(--accent-sage-soft); color:var(--accent-sage); font-weight:var(--fw-medium);">${esc(statusMsg)}</div>` : ''}
 
           <section class="paper-card">
             <h2 class="card-title" style="font-size:1.2rem;">مكتبة الخطوط</h2>
-            <p class="muted card-subtitle">اختر خط العناوين وخط الجداول والأرقام بشكل مستقل.</p>
+            <p class="card-subtitle">اختر خط العناوين وخط الجداول والأرقام بشكل مستقل.</p>
             <div class="divider-hair"></div>
             <div class="font-picker-grid">
               <div>
                 <label class="section-label" for="hPick">خط العناوين</label>
-                <select class="select-bare" id="hPick"></select>
+                <select class="select" id="hPick"></select>
               </div>
               <div>
                 <label class="section-label" for="uPick">خط الواجهة والجداول</label>
-                <select class="select-bare" id="uPick"></select>
+                <select class="select" id="uPick"></select>
               </div>
               <div>
                 <label class="section-label" for="mPick">خط الأرقام والوقت</label>
-                <select class="select-bare" id="mPick"></select>
+                <select class="select" id="mPick"></select>
               </div>
             </div>
           </section>
@@ -64,9 +65,9 @@
             <div class="card-header-row">
               <div>
                 <h2 class="card-title" style="font-size:1.2rem;">إدارة أنواع الجلسات</h2>
-                <p class="muted card-subtitle">عدّل الاسم أو اللون أو أخفِ/احذف أي نوع بحرية كاملة.</p>
+                <p class="card-subtitle">عدّل الاسم أو اللون (بطابع Mildliner) أو أخفِ/احذف أي نوع بحرية كاملة.</p>
               </div>
-              <button type="button" class="btn" data-action="add-new-mode">+ نوع جديد</button>
+              <button type="button" class="btn btn-primary btn-sm" data-action="add-new-mode">${ico('plus', 'sm')}<span>نوع جديد</span></button>
             </div>
             <div class="divider-hair"></div>
             ${modesHtml || '<div class="muted">لا توجد أنواع جلسات بعد.</div>'}
@@ -75,16 +76,16 @@
           <section class="paper-card">
             <div class="card-header-row">
               <div>
-                <h2 class="card-title" style="font-size:1.2rem;">الملصقات والطبقة الفنية</h2>
-                <p class="muted card-subtitle">أضف رسومات بيكسل بسيطة أو صوراً من جهازك، واسحبها بحرية في هوامش الصفحة.</p>
+                <h2 class="card-title" style="font-size:1.2rem;">الأختام النباتية والملصقات</h2>
+                <p class="card-subtitle">أختام حبرية هادئة (مستوحاة من الدفاتر الورقية) يمكنك سحبها بحرية في الهوامش.</p>
               </div>
-              <button type="button" class="btn" data-action="toggle-stickers">${state.settings.showStickers === false ? 'إظهار الملصقات' : 'إخفاء الملصقات'}</button>
+              <button type="button" class="btn btn-sm" data-action="toggle-stickers">${state.settings.showStickers === false ? 'إظهار الأختام' : 'إخفاء الأختام'}</button>
             </div>
             <div class="divider-hair"></div>
             <div class="sticker-picker-grid">
               ${stickerButtons}
-              <label class="btn" style="cursor:pointer;">
-                رفع صورة ملصق
+              <label class="btn btn-sm" style="cursor:pointer;">
+                ${ico('upload', 'sm')}<span>رفع صورة ملصق</span>
                 <input type="file" id="stickerUpload" accept="image/png,image/webp,image/svg+xml" style="display:none;" />
               </label>
             </div>
@@ -92,16 +93,16 @@
 
           <section class="paper-card">
             <h2 class="card-title" style="font-size:1.2rem;">البيانات والنسخ الاحتياطي</h2>
-            <p class="muted card-subtitle">كل بياناتك محفوظة محلياً داخل جهازك.</p>
+            <p class="card-subtitle">كل بياناتك محفوظة محلياً داخل جهازك (المربعات والمهام في localStorage والوسائط في IndexedDB).</p>
             <div class="divider-hair"></div>
             <div style="display:flex; gap:8px; flex-wrap:wrap;">
-              <button type="button" class="btn btn-primary" data-action="export-json">تصدير نسخة JSON</button>
-              <label class="btn" style="cursor:pointer;">
-                استيراد JSON
+              <button type="button" class="btn btn-primary btn-sm" data-action="export-json">${ico('download', 'sm')}<span>تصدير نسخة JSON</span></button>
+              <label class="btn btn-sm" style="cursor:pointer;">
+                ${ico('upload', 'sm')}<span>استيراد JSON</span>
                 <input type="file" id="importJsonFile" accept="application/json" style="display:none;" />
               </label>
-              ${hasLegacy ? '<button type="button" class="btn" data-action="migrate-v24">استيراد اختياري من learn-os-v24</button>' : ''}
-              <button type="button" class="btn" data-action="reset-all">بدء دفتر فارغ جديد</button>
+              ${hasLegacy ? '<button type="button" class="btn btn-sm" data-action="migrate-v24">استيراد اختياري من learn-os-v24</button>' : ''}
+              <button type="button" class="btn btn-danger-soft btn-sm" data-action="reset-all">${ico('trash', 'sm')}<span>بدء دفتر فارغ جديد</span></button>
             </div>
           </section>
         </div>
@@ -114,25 +115,27 @@
       const h = container.querySelector('#hPick');
       const u = container.querySelector('#uPick');
       const m = container.querySelector('#mPick');
-      fonts.HEADING_FONTS.forEach((f) => h.add(new Option(f.name, f.id)));
-      fonts.UI_FONTS.forEach((f) => u.add(new Option(f.name, f.id)));
-      fonts.MONO_FONTS.forEach((f) => m.add(new Option(f.name, f.id)));
-      h.value = curFonts.headingId;
-      u.value = curFonts.uiId;
-      m.value = curFonts.monoId;
-      const saveF = () => {
-        const next = { headingId: h.value, uiId: u.value, monoId: m.value };
-        fonts.applyTypography(next);
-        store.mutate((s) => { s.settings.fonts = next; }, 'fonts');
-      };
-      h.addEventListener('change', saveF);
-      u.addEventListener('change', saveF);
-      m.addEventListener('change', saveF);
+      if (fonts) {
+        fonts.HEADING_FONTS.forEach((f) => h.add(new Option(f.name, f.id)));
+        fonts.UI_FONTS.forEach((f) => u.add(new Option(f.name, f.id)));
+        fonts.MONO_FONTS.forEach((f) => m.add(new Option(f.name, f.id)));
+        h.value = curFonts.headingId;
+        u.value = curFonts.uiId;
+        m.value = curFonts.monoId;
+        const saveF = () => {
+          const next = { headingId: h.value, uiId: u.value, monoId: m.value };
+          fonts.applyTypography(next);
+          store.mutate((s) => { s.settings.fonts = next; }, 'fonts');
+        };
+        h.addEventListener('change', saveF);
+        u.addEventListener('change', saveF);
+        m.addEventListener('change', saveF);
+      }
 
       const addModeBtn = container.querySelector('[data-action="add-new-mode"]');
       if (addModeBtn) {
         addModeBtn.addEventListener('click', () => {
-          store.addMode({ name: 'نوع جديد', color: '#CFE5F2', inkColor: '#3F708A', scope: 'global' });
+          store.addMode({ name: 'نوع جديد', color: '#6EA383', inkColor: '#274E38', scope: 'global' });
         });
       }
 
