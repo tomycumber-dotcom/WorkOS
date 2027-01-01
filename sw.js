@@ -1,4 +1,4 @@
-const CACHE_NAME = 'workos-v2.0.5-phase5';
+const CACHE_NAME = 'workos-v3.0.0-warm-paper';
 const CORE_ASSETS = [
   './index.html',
   './manifest.json',
@@ -12,9 +12,10 @@ const CORE_ASSETS = [
   './css/stickers.css',
   './css/print.css',
   './js/core/font-library.js',
-  './js/core/icons-pixel.js',
+  './js/core/icons-vector.js',
   './js/core/schema.js',
   './js/storage/store.js',
+  './js/storage/media-db.js',
   './js/storage/migrate-v24.js',
   './js/domain/input-pointer.js',
   './js/domain/analytics.js',

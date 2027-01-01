@@ -3,20 +3,25 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#2F6FEB" />
+  <meta name="theme-color" content="#F2F1EC" />
   <title>WorkOS</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" href="./assets/icons/favicon.svg" type="image/svg+xml" />
   <link rel="apple-touch-icon" href="./assets/icons/icon-192.png" />
-  <link rel="stylesheet" href="./css/tokens-colors.css?v=2.0.5" />
-  <link rel="stylesheet" href="./css/tokens-typography.css?v=2.0.5" />
-  <link rel="stylesheet" href="./css/layout.css?v=2.0.5" />
-  <link rel="stylesheet" href="./css/components.css?v=2.0.5" />
-  <link rel="stylesheet" href="./css/grid-hobonichi.css?v=2.0.5" />
-  <link rel="stylesheet" href="./css/today-tasks.css?v=2.0.5" />
-  <link rel="stylesheet" href="./css/heatmap.css?v=2.0.5" />
-  <link rel="stylesheet" href="./css/stickers.css?v=2.0.5" />
-  <link rel="stylesheet" href="./css/print.css?v=2.0.5" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Readex+Pro:wght@400;500;600;700&display=swap" />
+
+  <link rel="stylesheet" href="./css/tokens-colors.css?v=3.0.0" />
+  <link rel="stylesheet" href="./css/tokens-typography.css?v=3.0.0" />
+  <link rel="stylesheet" href="./css/layout.css?v=3.0.0" />
+  <link rel="stylesheet" href="./css/components.css?v=3.0.0" />
+  <link rel="stylesheet" href="./css/grid-hobonichi.css?v=3.0.0" />
+  <link rel="stylesheet" href="./css/today-tasks.css?v=3.0.0" />
+  <link rel="stylesheet" href="./css/heatmap.css?v=3.0.0" />
+  <link rel="stylesheet" href="./css/stickers.css?v=3.0.0" />
+  <link rel="stylesheet" href="./css/print.css?v=3.0.0" />
 </head>
 <body>
   <div class="app-shell" id="appShell">
@@ -27,7 +32,7 @@
     <div class="workspace">
       <header class="topbar">
         <div class="topbar-group">
-          <button class="icon-btn" id="toggleSidebar" type="button" title="إخفاء أو إظهار الشريط الجانبي" aria-label="الشريط الجانبي"></button>
+          <button class="icon-btn" id="toggleSidebar" type="button" title="طي أو توسيع الشريط الجانبي" aria-label="الشريط الجانبي"></button>
           <h1 class="brand-title">WorkOS</h1>
         </div>
 
@@ -53,23 +58,24 @@
   <aside class="side-peek" id="sidePeek" aria-label="لوحة التفاصيل الجانبية"></aside>
   <div class="stickers-overlay" id="stickersOverlay" aria-hidden="true"></div>
 
-  <script src="./js/core/font-library.js?v=2.0.5"></script>
-  <script src="./js/core/icons-pixel.js?v=2.0.5"></script>
-  <script src="./js/core/schema.js?v=2.0.5"></script>
-  <script src="./js/storage/store.js?v=2.0.5"></script>
-  <script src="./js/storage/migrate-v24.js?v=2.0.5"></script>
-  <script src="./js/domain/input-pointer.js?v=2.0.5"></script>
-  <script src="./js/domain/analytics.js?v=2.0.5"></script>
-  <script src="./js/ui/side-peek.js?v=2.0.5"></script>
-  <script src="./js/ui/brush-bar.js?v=2.0.5"></script>
-  <script src="./js/ui/today-panel.js?v=2.0.5"></script>
-  <script src="./js/ui/sidebar.js?v=2.0.5"></script>
-  <script src="./js/ui/grid-view.js?v=2.0.5"></script>
-  <script src="./js/ui/tasks-view.js?v=2.0.5"></script>
-  <script src="./js/ui/analytics-view.js?v=2.0.5"></script>
-  <script src="./js/ui/archive-view.js?v=2.0.5"></script>
-  <script src="./js/ui/stickers-layer.js?v=2.0.5"></script>
-  <script src="./js/ui/settings-view.js?v=2.0.5"></script>
-  <script src="./js/ui/app.js?v=2.0.5"></script>
+  <script src="./js/core/font-library.js?v=3.0.0"></script>
+  <script src="./js/core/icons-vector.js?v=3.0.0"></script>
+  <script src="./js/core/schema.js?v=3.0.0"></script>
+  <script src="./js/storage/store.js?v=3.0.0"></script>
+  <script src="./js/storage/media-db.js?v=3.0.0"></script>
+  <script src="./js/storage/migrate-v24.js?v=3.0.0"></script>
+  <script src="./js/domain/input-pointer.js?v=3.0.0"></script>
+  <script src="./js/domain/analytics.js?v=3.0.0"></script>
+  <script src="./js/ui/side-peek.js?v=3.0.0"></script>
+  <script src="./js/ui/brush-bar.js?v=3.0.0"></script>
+  <script src="./js/ui/today-panel.js?v=3.0.0"></script>
+  <script src="./js/ui/sidebar.js?v=3.0.0"></script>
+  <script src="./js/ui/grid-view.js?v=3.0.0"></script>
+  <script src="./js/ui/tasks-view.js?v=3.0.0"></script>
+  <script src="./js/ui/analytics-view.js?v=3.0.0"></script>
+  <script src="./js/ui/archive-view.js?v=3.0.0"></script>
+  <script src="./js/ui/stickers-layer.js?v=3.0.0"></script>
+  <script src="./js/ui/settings-view.js?v=3.0.0"></script>
+  <script src="./js/ui/app.js?v=3.0.0"></script>
 </body>
 </html>
