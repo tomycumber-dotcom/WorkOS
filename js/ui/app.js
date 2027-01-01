@@ -75,7 +75,7 @@
       document.documentElement.setAttribute('data-theme', t);
       themeBtn.innerHTML = icon(t === 'dark' ? 'sun' : 'moon', 'sm');
       if (themeMeta) {
-        themeMeta.setAttribute('content', t === 'dark' ? '#17171B' : '#F0F0F3');
+        themeMeta.setAttribute('content', t === 'dark' ? '#0C0D11' : '#F3EFE6');
       }
     }
 

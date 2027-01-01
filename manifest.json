@@ -1,14 +1,14 @@
 {
   "name": "WorkOS",
   "short_name": "WorkOS",
-  "description": "دفتر تتبع وإنتاجية شخصي هادئ بشبكة Hobonichi ومربعات متساوية",
+  "description": "دفتر تتبع وإنتاجية شخصي بشبكة Hobonichi وخريطة حرارية بكسلية",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
   "dir": "rtl",
   "lang": "ar",
-  "background_color": "#FFFFFF",
-  "theme_color": "#2F6FEB",
+  "background_color": "#F3EFE6",
+  "theme_color": "#2F6BFF",
   "icons": [
     {
       "src": "./assets/icons/icon-192.png",

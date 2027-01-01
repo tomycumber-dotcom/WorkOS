@@ -1,4 +1,4 @@
-const CACHE_NAME = 'workos-v3.3.0-bulletproof-collapse';
+const CACHE_NAME = 'workos-v3.4.0-warm-paper-redesign';
 const CORE_ASSETS = [
   './index.html',
   './manifest.json',
@@ -11,6 +11,7 @@ const CORE_ASSETS = [
   './css/heatmap.css',
   './css/stickers.css',
   './css/print.css',
+  './css/redesign.css',
   './js/core/font-library.js',
   './js/core/icons-vector.js',
   './js/core/schema.js',

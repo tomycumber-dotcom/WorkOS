@@ -1,92 +1,99 @@
-/* WorkOS — Floating Neutral & Electric Violet Theme (Light & Dark) */
+/* WorkOS — Warm Paper & Electric Blue Theme (Light & Dark)
+   Inspired by: Hobonichi planner sheets, pixel heatmaps, pastel status pills.
+   NOTE: token NAMES stay stable (--accent-violet etc.) so every JS/CSS
+   reference keeps working; only the VALUES carry the new identity. */
 :root {
-  /* Surfaces & Neutrals (Clean Cool Neutral Light) */
-  --bg-canvas: #F0F0F3;
+  /* Surfaces — warm cream desk, white paper sheets */
+  --bg-canvas: #F3EFE6;
   --bg-sidebar: #FFFFFF;
   --bg-surface: #FFFFFF;
-  --bg-elevated: #F5F5F8;
-  --bg-hover: rgba(24, 24, 27, 0.045);
-  --bg-pressed: rgba(24, 24, 27, 0.08);
+  --bg-elevated: #EFE9DB;
+  --bg-hover: rgba(29, 31, 38, 0.05);
+  --bg-pressed: rgba(29, 31, 38, 0.09);
 
   /* Ink & Typography Colors */
-  --text-primary: #18181B;
-  --text-secondary: #5E5F68;
-  --text-muted: #9295A0;
+  --text-primary: #1D1F26;
+  --text-secondary: #5B5E68;
+  --text-muted: #98917F;
   --ink-primary: var(--text-primary);
   --ink-secondary: var(--text-secondary);
   --ink-muted: var(--text-muted);
 
-  /* Hairline Borders */
-  --border-subtle: #E5E6EC;
+  /* Hairline Borders (warm sand) */
+  --border-subtle: #E3DAC8;
   --border-hairline: var(--border-subtle);
-  --border-strong: #D2D4DF;
+  --border-strong: #C9BFA6;
   --border-primary: var(--border-strong);
-  --border-focus: #9B4DFF;
-  --sidebar-card-border: rgba(24, 24, 27, 0.045);
+  --border-focus: #2F6BFF;
+  --sidebar-card-border: rgba(29, 31, 38, 0.06);
 
-  /* Primary & Secondary Accents (Electric Violet) */
-  --accent-violet: #9B4DFF;
-  --accent-violet-hover: #8638E5;
-  --accent-violet-soft: #F4ECFF;
+  /* Primary Accent — Electric Blue (token name kept for compatibility) */
+  --accent-violet: #2F6BFF;
+  --accent-violet-hover: #1E53E6;
+  --accent-violet-soft: #E2EBFF;
+  --accent-blue: var(--accent-violet);
+  --accent-blue-hover: var(--accent-violet-hover);
+  --accent-blue-soft: var(--accent-violet-soft);
   --accent-sage: var(--accent-violet);
   --accent-sage-hover: var(--accent-violet-hover);
   --accent-sage-soft: var(--accent-violet-soft);
-  --accent-terracotta: #7C3AED;
-  --accent-terracotta-soft: #EFE7FF;
+  --accent-terracotta: #6D5CFF;
+  --accent-terracotta-soft: #E9E6FF;
 
   /* Compatibility Aliases */
   --accent: var(--accent-violet);
   --accent-hover: var(--accent-violet-hover);
   --accent-soft: var(--accent-violet-soft);
   --accent-text: #FFFFFF;
-  --focus-ring: 0 0 0 3px rgba(155, 77, 255, 0.22);
+  --accent-gradient: linear-gradient(135deg, #2F6BFF 0%, #6D5CFF 100%);
+  --focus-ring: 0 0 0 3px rgba(47, 107, 255, 0.22);
 
-  /* Translucent Marker Ink Palette (Harmonized with Violet) */
-  --marker-blue: #608FC2;
-  --marker-sage: #67A089;
-  --marker-amber: #D6A54F;
-  --marker-rose: #C87996;
-  --marker-lavender: #9B4DFF;
-  --marker-terracotta: #B86ED6;
+  /* Translucent Marker Ink Palette (saturated planner inks) */
+  --marker-blue: #3E7BFA;
+  --marker-sage: #2FA84F;
+  --marker-amber: #E79A12;
+  --marker-rose: #E14B74;
+  --marker-lavender: #7C5CFF;
+  --marker-terracotta: #F26D5B;
 
   /* Compatibility Mode Tokens */
-  --mode-sky: #E3EFFB;
-  --mode-sky-ink: #34608C;
-  --mode-sage: #E0F1EA;
-  --mode-sage-ink: #2F6851;
-  --mode-rose: #F6E2EA;
-  --mode-rose-ink: #84415A;
-  --mode-amber: #F8ECD6;
-  --mode-amber-ink: #7F5C1E;
-  --mode-lavender: #F2E9FF;
-  --mode-lavender-ink: #6D28D9;
-  --mode-clay: #F3E5F8;
-  --mode-clay-ink: #73348E;
+  --mode-sky: #DCEBFF;
+  --mode-sky-ink: #1D4E9E;
+  --mode-sage: #DFF2E4;
+  --mode-sage-ink: #1E6B45;
+  --mode-rose: #FBE0E9;
+  --mode-rose-ink: #9C2B52;
+  --mode-amber: #FAEBC8;
+  --mode-amber-ink: #8A5A12;
+  --mode-lavender: #E9E4FF;
+  --mode-lavender-ink: #5B3DF0;
+  --mode-clay: #F6E0F5;
+  --mode-clay-ink: #8A2F8F;
 
-  /* Semantic Status Pills */
-  --status-done-bg: #E0F1EA;
-  --status-done-ink: #2A634C;
-  --status-progress-bg: #F2E9FF;
-  --status-progress-ink: #6D28D9;
-  --status-review-bg: #F8ECD6;
-  --status-review-ink: #7F5C1E;
-  --status-danger-bg: #FBE4E6;
-  --status-danger-ink: #9E3342;
-  --status-neutral-bg: #EFEFF3;
-  --status-neutral-ink: #5E5F68;
+  /* Semantic Status Pills (pastel, like the inspiration boards) */
+  --status-done-bg: #DFF3E4;
+  --status-done-ink: #176B3A;
+  --status-progress-bg: #E2EBFF;
+  --status-progress-ink: #1E4FD6;
+  --status-review-bg: #FAEBC8;
+  --status-review-ink: #8A5A12;
+  --status-danger-bg: #FBE1E6;
+  --status-danger-ink: #A61E35;
+  --status-neutral-bg: #EFE9DB;
+  --status-neutral-ink: #5B5E68;
 
-  /* Elevation & Shadows */
+  /* Elevation & Shadows (warm, soft paper shadows) */
   --shadow-none: none;
-  --shadow-card: 0 1px 3px rgba(15, 15, 25, 0.04);
-  --shadow-paper: 0 6px 20px rgba(15, 15, 25, 0.06);
-  --shadow-float-panel: 0 10px 30px rgba(15, 15, 25, 0.07), 0 2px 6px rgba(15, 15, 25, 0.03);
-  --shadow-popover: 0 14px 36px rgba(15, 15, 25, 0.12), 0 2px 8px rgba(15, 15, 25, 0.05);
+  --shadow-card: 0 1px 2px rgba(74, 60, 35, 0.06), 0 4px 14px rgba(74, 60, 35, 0.05);
+  --shadow-paper: 0 10px 30px rgba(74, 60, 35, 0.10), 0 2px 6px rgba(74, 60, 35, 0.05);
+  --shadow-float-panel: 0 12px 32px rgba(74, 60, 35, 0.10), 0 2px 6px rgba(74, 60, 35, 0.05);
+  --shadow-popover: 0 18px 44px rgba(60, 48, 28, 0.16), 0 2px 8px rgba(60, 48, 28, 0.07);
 
   /* Border Radii Scale */
-  --radius-xs: 4px;
-  --radius-sm: 10px;
-  --radius-md: 14px;
-  --radius-lg: 22px;
+  --radius-xs: 5px;
+  --radius-sm: 12px;
+  --radius-md: 16px;
+  --radius-lg: 24px;
   --radius-pill: 999px;
 
   /* Legacy Radius Aliases */
@@ -102,67 +109,73 @@
 
   /* Blend & Texture */
   --marker-blend: multiply;
-  --paper-grain-opacity: 0;
+  --paper-grain-opacity: 0.5;
 }
 
 [data-theme="dark"] {
-  --bg-canvas: #17171B;
-  --bg-sidebar: #0B0B0D;
-  --bg-surface: #121216;
-  --bg-elevated: #1D1D23;
-  --bg-hover: rgba(255, 255, 255, 0.06);
-  --bg-pressed: rgba(255, 255, 255, 0.11);
+  /* Surfaces — deep blue-black with neon pixel energy */
+  --bg-canvas: #0C0D11;
+  --bg-sidebar: #12131A;
+  --bg-surface: #14151D;
+  --bg-elevated: #1D1E28;
+  --bg-hover: rgba(255, 255, 255, 0.055);
+  --bg-pressed: rgba(255, 255, 255, 0.10);
 
-  --text-primary: #F4F4F6;
-  --text-secondary: #9FA1AC;
-  --text-muted: #686A75;
+  --text-primary: #F1F2F6;
+  --text-secondary: #A7AAB8;
+  --text-muted: #6E7182;
 
-  --border-subtle: #24242C;
-  --border-strong: #34343F;
-  --border-focus: #A855F7;
-  --sidebar-card-border: rgba(255, 255, 255, 0.05);
+  --border-subtle: #22232E;
+  --border-strong: #343645;
+  --border-focus: #5B93FF;
+  --sidebar-card-border: rgba(255, 255, 255, 0.06);
 
-  --accent-violet: #A855F7;
-  --accent-violet-hover: #B975FF;
-  --accent-violet-soft: #332047;
+  --accent-violet: #5B93FF;
+  --accent-violet-hover: #7CABFF;
+  --accent-violet-soft: #1C2A4D;
+  --accent-blue: var(--accent-violet);
+  --accent-blue-hover: var(--accent-violet-hover);
+  --accent-blue-soft: var(--accent-violet-soft);
   --accent-sage: var(--accent-violet);
   --accent-sage-hover: var(--accent-violet-hover);
   --accent-sage-soft: var(--accent-violet-soft);
-  --accent-terracotta: #B975FF;
-  --accent-terracotta-soft: rgba(168, 85, 247, 0.18);
+  --accent-terracotta: #A78BFA;
+  --accent-terracotta-soft: rgba(167, 139, 250, 0.16);
   --accent-text: #FFFFFF;
-  --focus-ring: 0 0 0 3px rgba(168, 85, 247, 0.30);
+  --accent-gradient: linear-gradient(135deg, #5B93FF 0%, #A78BFA 100%);
+  --focus-ring: 0 0 0 3px rgba(91, 147, 255, 0.32);
 
-  --marker-blue: #70A2D4;
-  --marker-sage: #73B89E;
-  --marker-amber: #DFB563;
-  --marker-rose: #D98AA7;
-  --marker-lavender: #B472FF;
-  --marker-terracotta: #C782E6;
+  /* Neon marker inks (GitHub-heatmap energy) */
+  --marker-blue: #5EA0FF;
+  --marker-sage: #3DD68C;
+  --marker-amber: #FFB224;
+  --marker-rose: #FF6B9D;
+  --marker-lavender: #A78BFA;
+  --marker-terracotta: #FF8A5C;
 
-  --mode-sky: #1E3245;
-  --mode-sky-ink: #A3CCF0;
-  --mode-sage: #1E362D;
+  --mode-sky: #1B2E4A;
+  --mode-sky-ink: #A9C8FF;
+  --mode-sage: #173327;
   --mode-sage-ink: #9ED6BE;
-  --mode-rose: #3B242F;
-  --mode-rose-ink: #EBB0C6;
-  --mode-amber: #3A301D;
+  --mode-rose: #3A2230;
+  --mode-rose-ink: #F0B3CC;
+  --mode-amber: #38301D;
   --mode-amber-ink: #EAD09A;
-  --mode-lavender: #332047;
-  --mode-lavender-ink: #D8B4FE;
-  --mode-clay: #352140;
-  --mode-clay-ink: #E1B7F2;
+  --mode-lavender: #2A2148;
+  --mode-lavender-ink: #CDBDFF;
+  --mode-clay: #33203F;
+  --mode-clay-ink: #E4B8F2;
 
-  --status-done-bg: rgba(115, 184, 158, 0.16);
+  --status-done-bg: rgba(61, 214, 140, 0.14);
   --status-done-ink: #9ED6BE;
-  --status-progress-bg: rgba(168, 85, 247, 0.2);
-  --status-progress-ink: #D8B4FE;
-  --status-review-bg: rgba(223, 181, 99, 0.16);
+  --status-progress-bg: rgba(91, 147, 255, 0.18);
+  --status-progress-ink: #A9C8FF;
+  --status-review-bg: rgba(255, 178, 36, 0.14);
   --status-review-ink: #EAD09A;
-  --status-danger-bg: rgba(235, 110, 125, 0.16);
-  --status-danger-ink: #F2A8B2;
+  --status-danger-bg: rgba(255, 107, 157, 0.14);
+  --status-danger-ink: #F5A8C0;
   --status-neutral-bg: rgba(255, 255, 255, 0.07);
-  --status-neutral-ink: #9FA1AC;
+  --status-neutral-ink: #A7AAB8;
 
   --shadow-card: 0 2px 6px rgba(0, 0, 0, 0.32);
   --shadow-paper: 0 8px 24px rgba(0, 0, 0, 0.44);
@@ -170,7 +183,7 @@
   --shadow-popover: 0 16px 40px rgba(0, 0, 0, 0.62), 0 2px 8px rgba(0, 0, 0, 0.36);
 
   --marker-blend: screen;
-  --paper-grain-opacity: 0;
+  --paper-grain-opacity: 0.5;
 }
 
 /* Smooth Minimal Scrollbars */
@@ -190,4 +203,10 @@
 
 ::-webkit-scrollbar-thumb:hover {
   background: var(--text-muted);
+}
+
+/* Brand selection */
+::selection {
+  background: var(--accent-violet);
+  color: #FFFFFF;
 }
