@@ -1,32 +1,73 @@
-/* WorkOS v2.0 — Isolated Typography Tokens */
+/* WorkOS — RTL-First Typography & Numeric Hierarchy */
 :root {
-  --font-heading: 'Amiri', 'Noto Naskh Arabic', Georgia, serif;
   --font-ui: 'Readex Pro', 'IBM Plex Sans Arabic', system-ui, -apple-system, sans-serif;
-  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+  --font-heading: 'Readex Pro', 'IBM Plex Sans Arabic', system-ui, -apple-system, sans-serif;
+  --font-serif: 'Amiri', 'Noto Naskh Arabic', Georgia, serif;
+  --font-mono: 'JetBrains Mono', 'DM Mono', ui-monospace, SFMono-Regular, monospace;
 
+  --fs-display: clamp(1.9rem, 3.2vw, 2.75rem);
   --fs-title: 1.5rem;
-  --fs-section: 0.97rem;
+  --fs-section: 1rem;
   --fs-body: 0.875rem;
-  --fs-table: 0.78rem;
-  --fs-meta: 0.72rem;
+  --fs-table: 0.8125rem;
+  --fs-meta: 0.75rem;
+
+  --fw-regular: 400;
+  --fw-medium: 500;
+  --fw-semibold: 600;
+  --fw-bold: 700;
 
   --lh-tight: 1.25;
   --lh-normal: 1.55;
+  --lh-relaxed: 1.65;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  font-size: 16px;
+  scroll-behavior: smooth;
 }
 
 body {
+  margin: 0;
   font-family: var(--font-ui);
   font-size: var(--fs-body);
+  font-weight: var(--fw-regular);
   line-height: var(--lh-normal);
   color: var(--text-primary);
   background-color: var(--bg-canvas);
   -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
 }
 
-h1, h2, .font-heading {
+h1,
+h2,
+h3,
+.font-heading {
   font-family: var(--font-heading);
+  color: var(--text-primary);
   line-height: var(--lh-tight);
+  letter-spacing: -0.01em;
+}
+
+h1 {
+  font-size: var(--fs-title);
+  font-weight: var(--fw-bold);
+}
+
+h2 {
+  font-size: var(--fs-section);
+  font-weight: var(--fw-semibold);
+}
+
+.font-serif {
+  font-family: var(--font-serif);
 }
 
 .tabular-nums {
@@ -34,7 +75,20 @@ h1, h2, .font-heading {
   font-feature-settings: "tnum" 1;
 }
 
-.font-num {
+.font-num,
+.kpi-value,
+.timer-display {
   font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1;
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+
+.text-muted {
+  color: var(--text-muted);
+}
+
+.text-secondary {
+  color: var(--text-secondary);
 }
